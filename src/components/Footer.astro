@@ -82,14 +82,14 @@ import { url } from '../lib/link';
           {
             nav.map((item) => (
               <li>
-                <a href={url(item.href)} class="transition-colors hover:text-sunset-300">
+                <a href={url(item.href)} class="-my-1 inline-block py-1.5 transition-colors hover:text-sunset-300">
                   {item.label}
                 </a>
               </li>
             ))
           }
           <li>
-            <a href={url('/book')} class="transition-colors hover:text-sunset-300">Book now</a>
+            <a href={url('/book')} class="-my-1 inline-block py-1.5 transition-colors hover:text-sunset-300">Book now</a>
           </li>
         </ul>
       </nav>
@@ -118,7 +118,7 @@ import { url } from '../lib/link';
         <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-sand-400">Reach us</h2>
         <ul class="mt-4 space-y-2.5 text-sm">
           <li>
-            <a href={site.contact.phoneHref} class="transition-colors hover:text-sunset-300">
+            <a href={site.contact.phoneHref} class="-my-1 inline-block py-1.5 transition-colors hover:text-sunset-300">
               {site.contact.phone}
             </a>
           </li>
@@ -127,7 +127,7 @@ import { url } from '../lib/link';
               <li>
                 <a
                   href={`mailto:${site.contact.email}`}
-                  class="transition-colors hover:text-sunset-300"
+                  class="-my-1 inline-block py-1.5 transition-colors hover:text-sunset-300"
                 >
                   {site.contact.email}
                 </a>
@@ -139,7 +139,7 @@ import { url } from '../lib/link';
               href={site.contact.messenger}
               rel="noopener"
               target="_blank"
-              class="transition-colors hover:text-sunset-300">Messenger</a
+              class="-my-1 inline-block py-1.5 transition-colors hover:text-sunset-300">Messenger</a
             >
           </li>
           <li>
@@ -147,7 +147,7 @@ import { url } from '../lib/link';
               href={site.location.mapsUrl}
               rel="noopener"
               target="_blank"
-              class="transition-colors hover:text-sunset-300">Get directions</a
+              class="-my-1 inline-block py-1.5 transition-colors hover:text-sunset-300">Get directions</a
             >
           </li>
         </ul>
@@ -165,7 +165,7 @@ import { url } from '../lib/link';
                     href={c.url!}
                     rel="noopener nofollow"
                     target="_blank"
-                    class="inline-block rounded-full border border-white/15 px-3 py-1.5 transition-colors hover:border-sunset-500 hover:text-sunset-300"
+                    class="inline-block rounded-full border border-white/15 px-3.5 py-2.5 transition-colors hover:border-sunset-500 hover:text-sunset-300"
                   >
                     {c.name}
                   </a>

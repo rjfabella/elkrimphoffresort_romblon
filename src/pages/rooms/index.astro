@@ -26,8 +26,15 @@ const hero = pick('deluxe-double-room', 0);
   />
 
   <Section>
-    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {rooms.map((room, i) => <RoomCard room={room} index={i} eager={i === 0} />)}
+    {/* Exactly four room types: three columns left one orphan on a second row.
+        Four across puts them all on screen together, which is what a rates
+        page is for - comparing them at a glance. */}
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+      {
+        rooms.map((room, i) => (
+          <RoomCard room={room} index={i} eager={i === 0} headingLevel="h2" />
+        ))
+      }
     </div>
 
     <!-- Rate note. Honest about what we do not yet know. -->
@@ -38,18 +45,18 @@ const hero = pick('deluxe-double-room', 0);
       <h2 class="font-display text-lg font-semibold text-ocean-950">Good to know</h2>
       <ul class="mt-3 space-y-2">
         <li class="flex gap-2">
-          <span class="text-sunset-600">&bull;</span>
+          <span class="text-sunset-700" aria-hidden="true">&bull;</span>
           <span>Rates shown are per room, per night, in Philippine pesos.</span>
         </li>
         <li class="flex gap-2">
-          <span class="text-sunset-600">&bull;</span>
+          <span class="text-sunset-700" aria-hidden="true">&bull;</span>
           <span
             >Bed configuration, inclusions and current availability are confirmed when
             you book &mdash; message us and we will send the details for your dates.</span
           >
         </li>
         <li class="flex gap-2">
-          <span class="text-sunset-600">&bull;</span>
+          <span class="text-sunset-700" aria-hidden="true">&bull;</span>
           <span>The front desk is open 24 hours for check-in and check-out.</span>
         </li>
       </ul>

@@ -20,13 +20,21 @@
   --color-ocean-900: #11395C;
   --color-ocean-950: #0A2740;
 
-  /* --- Sunset (accent / CTA) ------------------------------------------- */
+  /* --- Sunset (accent / CTA) -------------------------------------------
+     sunset-600 is the workhorse: it fills every primary button (white text on
+     it) and colours every eyebrow label and inline link (it on sand or white).
+     It therefore has to clear 4.5:1 in BOTH directions. The logo terracotta
+     #C96A2B manages only 3.76:1 each way, so the token is set to the lightest
+     value in the same hue that passes: 4.77:1 with white, 4.62:1 on sand-50.
+     Do not lighten it without re-checking both pairings.
+     sunset-500 (2.72:1 on sand) is decorative only - never put text in it on
+     a light background. sunset-300 is for dark sections, where it is 8.41:1. */
   --color-sunset-50:  #FEF7F0;
   --color-sunset-100: #FBEADA;
   --color-sunset-300: #F2B47A;
   --color-sunset-500: #E0832F;
-  --color-sunset-600: #C96A2B;
-  --color-sunset-700: #9E4E18;
+  --color-sunset-600: #B35A20;
+  --color-sunset-700: #8E4517;
   --color-sunset-900: #6B3410;
 
   /* --- Palm (supporting) ----------------------------------------------- */

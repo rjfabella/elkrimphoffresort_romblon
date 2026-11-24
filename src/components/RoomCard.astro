@@ -11,9 +11,21 @@ interface Props {
   /** Eager-load the first card on the rooms index for a faster LCP. */
   eager?: boolean;
   index?: number;
+  /**
+   * On /rooms the cards are the page's primary content and sit directly under
+   * the H1, so they must be H2 - otherwise the document skips a level. On the
+   * home page and the booking page they sit under a section H2, so H3 is right.
+   */
+  headingLevel?: 'h2' | 'h3';
 }
 
-const { room, variant = 'grid', eager = false, index = 0 } = Astro.props;
+const {
+  room,
+  variant = 'grid',
+  eager = false,
+  index = 0,
+  headingLevel: Heading = 'h3',
+} = Astro.props;
 const hero = getHero(room.photoCategory);
 import { url } from '../lib/link';
 ---
@@ -56,7 +68,7 @@ import { url } from '../lib/link';
           class="h-full w-full object-cover transition-transform duration-700 [transition-timing-function:var(--ease-out-soft)] group-hover:scale-[1.04]"
         />
       ) : (
-        <div class="grid h-full place-items-center text-sm text-ink-300">Photo coming soon</div>
+        <div class="grid h-full place-items-center text-sm text-ink-500">Photo coming soon</div>
       )
     }
 
@@ -68,7 +80,7 @@ import { url } from '../lib/link';
   </div>
 
   <div class="flex flex-1 flex-col p-5">
-    <h3 class="text-xl font-semibold text-ocean-950">{room.name}</h3>
+    <Heading class="text-xl font-semibold text-ocean-950">{room.name}</Heading>
     <p class="mt-2 flex-1 text-sm leading-relaxed text-ink-700">{room.summary}</p>
 
     <dl class="mt-4 flex items-center gap-4 text-xs text-ink-500">
