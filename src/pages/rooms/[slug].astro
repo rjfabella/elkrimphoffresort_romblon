@@ -31,6 +31,7 @@ import { url } from '../../lib/link';
 <Base
   title={`${room.name} — Rooms`}
   description={`${room.summary} ${guests(room.maxGuests)}, ${room.size} sqm, from ${peso(room.rate)} a night at El Krimphoff Resort, Romblon.`}
+  image={`/og-room-${room.slug}.jpg`}
 >
   <Schema
     slot="head"

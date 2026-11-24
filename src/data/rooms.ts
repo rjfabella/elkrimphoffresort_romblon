@@ -50,9 +50,9 @@ export const rooms: Room[] = [
     maxGuests: 2,
     size: 20,
     rate: 1800,
-    summary: 'Cosy and well-appointed for couples, with garden and sea views.',
+    summary: 'Cozy and well-appointed for couples, with garden and sea views.',
     description:
-      'Cosy and well-appointed for couples, our Standard Room offers comfort and style with all the essential amenities, ideal for a restful stay. Situated inside the resort with a garden and sea view.',
+      'Cozy and well-appointed for couples, our Standard Room offers comfort and style with all the essential amenities, ideal for a restful stay. Situated inside the resort with a garden and sea view.',
     placement: 'Inside the resort',
     views: ['Garden view', 'Sea view'],
     bedConfig: null,

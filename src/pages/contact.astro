@@ -13,6 +13,7 @@ const mapSrc = `https://www.google.com/maps?q=${site.location.geo.latitude},${si
 
 <Base
   title="Location & Contact"
+  image="/og-contact.jpg"
   description={`El Krimphoff Resort is at ${site.location.street}, ${site.location.barangay}, Romblon - fifteen minutes from Romblon Port. Call ${site.contact.phone} or message us on Facebook.`}
 >
   <Schema slot="head" type="hotel" breadcrumbs={[{ name: 'Contact', href: '/contact' }]} />
@@ -113,8 +114,9 @@ const mapSrc = `https://www.google.com/maps?q=${site.location.geo.latitude},${si
                 target="_blank"
                 rel="noopener"
                 class="font-semibold text-ocean-800 transition-colors hover:text-sunset-600"
-                >@el_krimphoff_resort</a
+                >Instagram</a
               >
+              <span class="text-sm text-ink-500"> &mdash; @el_krimphoff_resort</span>
             </li>
           </ul>
         </div>

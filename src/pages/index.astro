@@ -117,7 +117,7 @@ import { url } from '../lib/link';
   <Section
     eyebrow="Stay"
     title="Rooms with a view of the garden and the sea"
-    lead="Four room types, from a cosy double to a loft-style family suite. Every rate is for the room, not per person."
+    lead="Four room types, from a cozy double to a loft-style family suite. Every rate is for the room, not per person."
   >
     <Rail label="rooms">
       {
@@ -188,16 +188,19 @@ import { url } from '../lib/link';
               )}
               <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/92 via-ocean-950/25 to-transparent" />
               <div class="relative">
-                {/* The full name and hours wrap to three lines in a half-width
-                    card, so the compact forms are used below the sm breakpoint. */}
+                {/*
+                  Short forms only, at every width.
+                  Rendering both and swapping with sm:hidden put each name and
+                  each opening time in the DOM twice: sighted users saw one,
+                  but screen readers announced "Bayside Restaurant Bayside
+                  Restaurant 7am - 8pm 7:00 AM - 8:00 PM, daily", and search
+                  engines indexed the same doubling. The full names and hours
+                  live on /dining, /amenities and in the footer.
+                */}
                 <h3 class="font-display text-base font-semibold leading-tight sm:text-xl">
-                  <span class="sm:hidden">{f.shortName ?? f.name}</span>
-                  <span class="hidden sm:inline">{f.name}</span>
+                  {f.shortName ?? f.name}
                 </h3>
-                <p class="mt-1 text-xs text-sand-300 sm:text-sm">
-                  <span class="sm:hidden">{f.hoursShort}</span>
-                  <span class="hidden sm:inline">{f.hours}</span>
-                </p>
+                <p class="mt-1 text-xs text-sand-300 sm:text-sm">{f.hoursShort}</p>
               </div>
             </a>
           );

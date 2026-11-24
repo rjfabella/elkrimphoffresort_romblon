@@ -94,6 +94,9 @@ import { url, routePath } from '../lib/link';
   <div
     id="mobile-menu"
     inert
+    role="dialog"
+    aria-modal="true"
+    aria-label="Site menu"
     class="fixed inset-0 z-40 translate-x-full bg-ocean-950 text-sand-50 transition-transform duration-400 [transition-timing-function:var(--ease-out-soft)] lg:hidden"
   >
     <div class="flex h-full flex-col overflow-y-auto px-6 pb-10 pt-[calc(var(--header-h)+1.5rem)]">
@@ -252,6 +255,20 @@ import { url, routePath } from '../lib/link';
       toggle.setAttribute('aria-expanded', String(open));
       menu.toggleAttribute('inert', !open);
       document.documentElement.style.overflow = open ? 'hidden' : '';
+
+      /*
+       * The menu is a full-screen overlay, but hiding something visually does
+       * not remove it from the tab order: with the menu open, everything
+       * behind it was still reachable, so a keyboard or screen-reader user
+       * tabbed straight out of the menu into content they could not see.
+       * Everything in <body> except the header (which owns both the menu and
+       * its toggle) goes inert for the duration. Recomputed per call because
+       * the ClientRouter swaps these elements between navigations.
+       */
+      for (const el of document.body.children) {
+        if (el === header) continue;
+        el.toggleAttribute('inert', open);
+      }
     };
 
     toggle.addEventListener('click', () => {

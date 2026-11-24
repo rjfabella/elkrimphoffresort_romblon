@@ -115,7 +115,7 @@ export const bookingChannels: BookingChannel[] = [
     name: 'Message us directly',
     url: site.contact.messenger,
     color: '#C96A2B',
-    blurb: 'Best rate, no platform fees. We reply on Messenger.',
+    blurb: 'No platform fees, and we reply on Messenger.',
   },
   {
     id: 'agoda',
