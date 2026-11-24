@@ -1,0 +1,145 @@
+# Client Prerequisites — Status & Outstanding Items
+
+Checked against **Agreement §III (Client Prerequisites)** and **§II (Scope of Work)**,
+using the material supplied in `REFERENCES/` as of 24 Nov 2026.
+
+> Under §IV, the **Start Date is the day the Developer confirms all prerequisites are complete.**
+> Nine items below are still open. Confirming the start now would run the 14-day clock while
+> content is missing — close these first, or confirm with the open items explicitly carved out
+> in writing.
+
+---
+
+## ✅ Received
+
+| § | Item | Status |
+|---|---|---|
+| III.2 | Photos — 155 files, ~30 MP, covering rooms, restaurant, spa, pool, function halls, property | ✅ Excellent quality |
+| III.3 | Promo video (905 MB MP4) | ✅ Received — needs a hosting decision, see note 10 |
+| III.5 | Room name, capacity, size, rate, description (4 room types) | ⚠️ Partial — see note 4 |
+| III.6 | Restaurant operating hours (0700–2000H) and cuisine | ⚠️ Partial — see note 3 |
+| III.7 | Phone numbers, Facebook, Instagram | ⚠️ Partial — see notes 5, 6 |
+| III.8 | Resort tagline, venue descriptions, room descriptions | ⚠️ Partial — see note 7 |
+| — | Google Maps link, directions, operating hours, function hall rates, catering rate | ✅ Received |
+
+---
+
+## ❗ Outstanding — needed to complete Phase 1
+
+### 1. ~~Correct spelling of the resort name / domain~~ ✅ RESOLVED 24 Nov
+The agreement, the building signage, the logo, Facebook, Instagram, Google Maps and all three OTA
+listings spell it **El Krim*p*hoff Resort**. The brief specifies the domain `elkrimhoffresort.com`
+(no **P**). Please confirm which spelling the domain should use before registration —
+**Resolved: the correct spelling is KRIMPHOFF.** The domain is `elkrimphoffresort.com` and all
+"Krimhoff" references are disregarded. Client to acknowledge in writing before purchase (§V.2).
+
+### 2. Logo in high resolution *(§III.1 — not met)*
+Supplied: `logo.jpeg`, **618 × 468 px, JPEG, solid white background**.
+Needed: vector (AI, SVG, EPS or PDF) or, failing that, a PNG with a transparent background at
+≥ 2000 px. The current file cannot be placed on a photo, in the header, or on a dark footer without
+a visible white box, and will look soft on retina screens and in social share previews.
+*If no vector exists, we can hand-trace it to SVG — budget ~half a day, quote separately.*
+
+### 3. Restaurant menu highlights *(§II.4, §III.6 — not met)*
+Scope requires a restaurant section "with menu highlights". No menu, dish list or prices were
+supplied. Needed: 8–12 signature dishes with names, short descriptions and prices (or a clean photo
+/ PDF of the menu board). Photos of the plated dishes would strengthen the section considerably —
+the 28 restaurant photos supplied are interiors and views, not food.
+
+### 4. Room bed configuration and inclusions *(§II.3, §III.5 — not met)*
+Scope requires "bed configuration, capacity, inclusions" per room type. Supplied data has capacity,
+size and rate only. Needed per room type (Standard, Double, Family Suite, Deluxe Double):
+- Bed configuration (e.g. 1 queen; 2 double; 1 queen + 1 bunk)
+- Inclusions (aircon, hot shower, WiFi, TV, towels, toiletries, mini-fridge, balcony …)
+- Whether the rate is per night, and whether breakfast is included
+- Extra-person charge, if any; peak/holiday rates, if any
+
+Also to confirm: the **Family Suite** is listed at **20 sqm for up to 6 pax at ₱2,200** — the same
+rate as the 25 sqm Double Room, and smaller. Please confirm both the size and the price are correct.
+
+### 5. Missing booking platform links *(§II.2, §III.4 — partially met)*
+Supplied: Agoda, Booking.com, Expedia.
+Missing: **Hotels.com, Trip.com, Airbnb** — all three are named in the agreement scope. Please send
+the live listing URLs, or confirm the resort is not listed on them so they are left off the hub.
+
+Note: the three links supplied are deep links carrying session IDs and fixed check-in dates
+(e.g. the Agoda link is pinned to 30 Jan 2027). We will replace them with the clean canonical
+listing URLs so guests land on live availability — please confirm that is acceptable.
+
+### 6. Google Business Profile link *(§II.9, §III.7 — not met)*
+Needed to link the site to the profile and to add it to the structured data. If no profile exists
+yet, creating one is strongly recommended — it is the single highest-impact free listing for a
+resort and feeds the Google Maps panel.
+
+### 7. Email address and Messenger link *(§II.5, §III.7 — not met)*
+Scope requires the events/inquiries section to link to "Messenger, phone and email". Only phone
+numbers and a Facebook page URL were supplied. Needed:
+- The resort's booking/inquiry **email address**
+- Confirmation that `m.me/elkrimphoffresort` is the correct Messenger link
+
+### 8. House rules and policies *(§III.8 — not met)*
+Needed: check-in / check-out times, cancellation and no-show policy, children policy, pets policy,
+corkage, outside food, security deposit, payment methods accepted on site, quiet hours.
+Guests ask these before booking; their absence costs direct bookings.
+
+### 9. ~~Address discrepancy~~ ✅ RESOLVED 24 Nov
+Two different addresses appear in the material:
+- Agreement §I: *Sawang–Agnipa Road, Brgy. Sawang, Romblon, Romblon*
+- Business Details: *Sitio Babangtan, Barangay Lonos, Romblon Island, Romblon, 5500*
+
+**Resolved: Brgy. Sawang is correct.** The website, footer and schema markup will use
+**Sawang–Agnipa Road, Brgy. Sawang, Romblon, Romblon, Philippines 5500**, with the map pin at
+12.5589681, 122.2513569. ⚠️ This must be made to match the Google Business Profile exactly for local
+SEO to work — if the profile currently says Brgy. Lonos, it should be corrected there too.
+
+### 10. Promo video — hosting and music rights
+The file is 905 MB, which cannot be hosted on the website's own hosting. Plan is to upload it to the
+resort's **YouTube channel** and embed it (free, no bandwidth cost), plus cut a short silent loop for
+the homepage background. Please confirm:
+- The resort has (or wants us to help set up) a YouTube channel
+- The background music in the video is licensed for public/commercial web use — otherwise YouTube
+  may mute or block it, and we should swap the audio
+
+---
+
+## 📎 Minor / nice-to-have
+
+| Item | Note |
+|---|---|
+| Seabean Coffee House | Listed in the business details with hours, but has **no photos** and no contact details. Send 4–6 photos or it will be a text-only entry. |
+| Pool photos | Folder contains `Pool 2–5` only — `Pool 1` appears to be missing, and 4 photos is thin for a headline amenity. |
+| Rooftop terrace | Named in scope §II.6 but not identified in any photo folder. Which photos show it? |
+| Testimonials | 3–5 short guest quotes (with first name + country) would significantly lift the homepage. Can be pulled from existing Agoda/Booking reviews with permission. |
+| Staff / owner photo + short story | The "about the resort" section is much stronger with a face and a founding story. Optional. |
+| Activities | Scope §II.1 includes "Amenities & **Activities**". Are there island hopping, diving, kayaking, tours or transfers to list, with prices? |
+
+---
+
+## Suggested message to the Client
+
+> Hi Kristel — thank you for the photos and video, the quality is great. Before I start the 14-day
+> build clock, I need a few things to complete the prerequisites in Section III:
+>
+> 1. **The domain spelling** — everything (your signage, logo, Facebook, Agoda, Booking.com) spells it
+>    "El Krim**p**hoff". The brief has the domain without the P. Can we confirm we register
+>    elkrim**p**hoffresort.com so it matches your listings?
+> 2. **The logo** in vector (AI/SVG/EPS/PDF) or a transparent PNG — the file sent is small with a
+>    white background and can't be used on the header or over photos.
+> 3. **Restaurant menu highlights** — 8–12 dishes with prices, and food photos if you have them.
+> 4. **Per room:** bed configuration, what's included, whether the rate is per night and whether
+>    breakfast is included. (Also please double-check the Family Suite — it shows 20 sqm for 6 pax
+>    at ₱2,200, smaller than the Double Room at the same price.)
+> 5. **Booking links for Hotels.com, Trip.com and Airbnb** — or let me know if you're not listed there.
+> 6. **Google Business Profile link**, your **inquiry email address**, and confirmation that
+>    m.me/elkrimphoffresort is your Messenger link.
+> 7. **House rules** — check-in/out times, cancellation policy, children, pets, corkage.
+> 8. **Your correct written address** — the agreement says Brgy. Sawang and the details sheet says
+>    Brgy. Lonos. Which should appear on the site?
+> 9. The promo video is 905 MB, so it needs to go on **YouTube** and be embedded. Do you have a
+>    channel, and is the background music licensed for online use?
+>
+> Once these are in, I'll confirm the Start Date in writing and the 14 days begin.
+>
+> **Update 26 Nov:** Start Date confirmed as **26 Nov 2026**; draft presentation **6 Dec**, final
+> **9 Dec**. Items still outstanding above will be built with placeholders and swapped in on arrival —
+> but under Section IV any that arrive late move the Final Date day-for-day.

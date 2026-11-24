@@ -1,0 +1,331 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Section from '../components/Section.astro';
+import Rail from '../components/Rail.astro';
+import RoomCard from '../components/RoomCard.astro';
+import Schema from '../components/Schema.astro';
+import { rooms } from '../data/rooms';
+import { venues, catering } from '../data/venues';
+import { facilities } from '../data/facilities';
+import { site } from '../data/site';
+import { getPhotos, pick } from '../lib/photos';
+import { peso } from '../lib/format';
+
+const highlights = facilities.filter((f) =>
+  ['bayside-restaurant', 'saltwater-spa', 'pool', 'seabean-coffee-house'].includes(f.slug),
+);
+
+const storyPhoto = pick('property', 3);
+const bridgePhoto = pick('la-perla', 0);
+const galleryTeaser = [
+  pick('restaurant', 1),
+  pick('deluxe-double-room', 2),
+  pick('spa', 1),
+  pick('pool', 1),
+  pick('isla-bonita', 0),
+  pick('property', 6),
+].filter((p) => p !== null);
+import { url } from '../lib/link';
+---
+
+<Base
+  title="El Krimphoff Resort | Seaside Hotel & Restaurant in Romblon"
+  bareTitle
+  description="Sea-view rooms, a bayside restaurant, saltwater spa, pool and four function venues on Romblon Island. Fifteen minutes from Romblon Port. Book direct or through your preferred platform."
+>
+  <Schema slot="head" type="hotel" />
+
+  <Hero />
+
+  <!-- WELCOME ------------------------------------------------------------- -->
+  <Section tone="white">
+    <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      <div data-reveal>
+        <p class="eyebrow">Welcome to El Krimphoff</p>
+        <h2 class="text-display mt-3 text-ocean-950">
+          Where the island slows down to meet you
+        </h2>
+        <p class="mt-5 text-base leading-relaxed text-ink-700 sm:text-lg">
+          El Krimphoff Resort sits on the water at Barangay Sawang, a short drive from
+          Romblon Port and five minutes from Bon Bon Beach. Rooms look out over the
+          garden and the sea, the restaurant runs from breakfast to dinner, and the
+          front desk never closes.
+        </p>
+        <p class="mt-4 text-base leading-relaxed text-ink-700">
+          Come for a night, a long weekend, or the wedding you have been planning for
+          a year. We have room for all three.
+        </p>
+
+        <dl class="mt-9 grid grid-cols-3 gap-4 border-t border-sand-200 pt-7">
+          <div>
+            <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">Room types</dt>
+            <dd class="mt-1.5 font-display text-3xl font-semibold text-ocean-900">
+              {rooms.length}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">Venues</dt>
+            <dd class="mt-1.5 font-display text-3xl font-semibold text-ocean-900">
+              {venues.length}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">Front desk</dt>
+            <dd class="mt-1.5 font-display text-3xl font-semibold text-ocean-900">24h</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div data-reveal class="relative">
+        {
+          storyPhoto && (
+            <Image
+              src={storyPhoto.src}
+              alt="El Krimphoff Resort seen from the water"
+              widths={[500, 800, 1100]}
+              sizes="(min-width: 1024px) 34rem, 92vw"
+              loading="lazy"
+              class="aspect-[4/5] w-full rounded-card object-cover shadow-lift"
+            />
+          )
+        }
+        {
+          bridgePhoto && (
+            <Image
+              src={bridgePhoto.src}
+              alt="The gazebo at the end of the El Krimphoff bridge"
+              widths={[260, 420]}
+              sizes="14rem"
+              loading="lazy"
+              class="absolute -bottom-8 -left-6 hidden aspect-square w-48 rounded-card border-4 border-white object-cover shadow-lift sm:block lg:w-56"
+            />
+          )
+        }
+      </div>
+    </div>
+  </Section>
+
+  <!-- ROOMS --------------------------------------------------------------- -->
+  <Section
+    eyebrow="Stay"
+    title="Rooms with a view of the garden and the sea"
+    lead="Four room types, from a cosy double to a loft-style family suite. Every rate is for the room, not per person."
+  >
+    <Rail label="rooms">
+      {
+        rooms.map((room, i) => (
+          <li class="rail-item">
+            <RoomCard room={room} variant="rail" index={i} />
+          </li>
+        ))
+      }
+    </Rail>
+
+    <div data-reveal class="mt-10">
+      <a
+        href={url('/rooms')}
+        class="inline-flex items-center gap-2 rounded-full border border-ocean-800 px-6 py-3 text-sm font-semibold text-ocean-800 transition-colors duration-200 hover:bg-ocean-800 hover:text-white"
+      >
+        All rooms and rates
+        <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+          <path d="M8.6 4.6 16 12l-7.4 7.4-1.4-1.4 6-6-6-6z"></path>
+        </svg>
+      </a>
+    </div>
+  </Section>
+
+  <!-- AMENITIES ----------------------------------------------------------- -->
+  <Section
+    tone="white"
+    eyebrow="On the property"
+    title="Everything you need, a few steps away"
+  >
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        highlights.map((f, i) => {
+          const photo = getPhotos(f.photoCategory)[0];
+          return (
+            <a
+              href={url(f.kind === 'dining' ? '/dining' : '/amenities')}
+              data-reveal
+              style={`--reveal-delay:${i * 70}ms`}
+              class="group relative flex min-h-[18rem] flex-col justify-end overflow-hidden rounded-card bg-ocean-900 p-5 text-white"
+            >
+              {photo ? (
+                <Image
+                  src={photo.src}
+                  alt=""
+                  widths={[400, 600, 800]}
+                  sizes="(min-width: 1024px) 20rem, (min-width: 640px) 45vw, 92vw"
+                  loading="lazy"
+                  class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 [transition-timing-function:var(--ease-out-soft)] group-hover:scale-[1.06]"
+                />
+              ) : (
+                <div class="absolute inset-0 bg-gradient-to-br from-ocean-800 to-ocean-950" />
+              )}
+              <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/90 via-ocean-950/25 to-transparent" />
+              <div class="relative">
+                <h3 class="font-display text-xl font-semibold">{f.name}</h3>
+                <p class="mt-1 text-sm text-sand-300">{f.hours}</p>
+              </div>
+            </a>
+          );
+        })
+      }
+    </div>
+  </Section>
+
+  <!-- EVENTS -------------------------------------------------------------- -->
+  <Section tone="ocean">
+    <div class="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-16">
+      <div data-reveal>
+        <p class="eyebrow">Gather</p>
+        <h2 class="text-display mt-3 text-white">
+          Four venues, from a proposal for two to a wedding for a hundred and fifty
+        </h2>
+        <p class="mt-5 text-base leading-relaxed text-sand-300">
+          A garden that holds 150. A gazebo at the end of the bridge that holds ten.
+          Two air-conditioned halls for the days that call for a projector instead of
+          a sunset. Catering by Bayside Restaurant at {peso(catering.pricePerHead)} a head.
+        </p>
+        <a
+          href={url('/events')}
+          class="mt-8 inline-flex items-center gap-2 rounded-full bg-sunset-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-sunset-700"
+        >
+          Plan your event
+          <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+            <path d="M8.6 4.6 16 12l-7.4 7.4-1.4-1.4 6-6-6-6z"></path>
+          </svg>
+        </a>
+      </div>
+
+      <ul class="grid gap-3 sm:grid-cols-2">
+        {
+          venues.map((v, i) => (
+            <li
+              data-reveal
+              style={`--reveal-delay:${i * 70}ms`}
+              class="rounded-card border border-white/12 bg-white/5 p-5 transition-colors duration-300 hover:border-sunset-500/60"
+            >
+              <h3 class="font-display text-lg font-semibold text-white">{v.name}</h3>
+              <p class="mt-1 text-xs uppercase tracking-[0.14em] text-sunset-300">
+                Up to {v.capacity} pax
+              </p>
+              <p class="mt-3 text-sm leading-relaxed text-sand-300 line-clamp-3">
+                {v.description}
+              </p>
+              <p class="mt-4 text-sm font-semibold text-white">
+                {peso(v.fee)}
+                <span class="font-normal text-sand-400"> / {v.hours} hours</span>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </Section>
+
+  <!-- GALLERY TEASER ------------------------------------------------------ -->
+  <Section
+    tone="white"
+    eyebrow="Look around"
+    title="The resort, in pictures"
+    lead="Rooms, the restaurant, the pool, the bridge and the garden."
+  >
+    <Rail label="gallery preview">
+      {
+        galleryTeaser.map((photo, i) => (
+          <li class="rail-item">
+            <Image
+              src={photo!.src}
+              alt=""
+              widths={[400, 600, 800]}
+              sizes="(min-width: 640px) 20rem, 70vw"
+              loading="lazy"
+              style={`--reveal-delay:${i * 60}ms`}
+              data-reveal
+              class="aspect-[3/4] w-[70vw] max-w-[20rem] rounded-card object-cover sm:w-80"
+            />
+          </li>
+        ))
+      }
+    </Rail>
+
+    <div data-reveal class="mt-10">
+      <a
+        href={url('/gallery')}
+        class="inline-flex items-center gap-2 rounded-full border border-ocean-800 px-6 py-3 text-sm font-semibold text-ocean-800 transition-colors duration-200 hover:bg-ocean-800 hover:text-white"
+      >
+        Open the gallery
+        <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+          <path d="M8.6 4.6 16 12l-7.4 7.4-1.4-1.4 6-6-6-6z"></path>
+        </svg>
+      </a>
+    </div>
+  </Section>
+
+  <!-- LOCATION STRIP ------------------------------------------------------ -->
+  <Section tight>
+    <div
+      data-reveal
+      class="grid gap-8 rounded-card bg-sand-100 p-8 sm:p-12 lg:grid-cols-[1.2fr_1fr] lg:items-center"
+    >
+      <div>
+        <p class="eyebrow">Finding us</p>
+        <h2 class="text-title mt-3 text-ocean-950">
+          Fifteen minutes from Romblon Port
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-ink-700">
+          {site.location.street}, {site.location.barangay},<br />
+          {site.location.locality}, {site.location.region} {site.location.postalCode}
+        </p>
+        <ul class="mt-5 space-y-1.5 text-sm text-ink-700">
+          {
+            site.location.directions.map((d) => (
+              <li class="flex gap-2">
+                <span class="text-sunset-600">&bull;</span>
+                <span>
+                  <strong class="font-semibold">{d.from}</strong> &mdash; {d.detail}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+        <a
+          href={url('/contact')}
+          class="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-ocean-800 px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-ocean-900"
+        >
+          Map and directions
+        </a>
+        <a
+          href={site.contact.phoneHref}
+          class="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-ocean-800 px-6 py-3.5 text-sm font-semibold text-ocean-800 transition-colors duration-200 hover:bg-ocean-800 hover:text-white"
+        >
+          {site.contact.phone}
+        </a>
+      </div>
+    </div>
+  </Section>
+</Base>
+
+<script>
+  /**
+   * Tells the header to go transparent over this page's hero.
+   * BASE_URL is "/" in production and "/<repo>/" on the pre-go-live preview,
+   * so strip it before deciding whether we are on the home page.
+   */
+  function markHeroPage() {
+    const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+    let p = document.location.pathname;
+    if (base && p.startsWith(base)) p = p.slice(base.length);
+    p = p.replace(/\/$/, '') || '/';
+    document.body.toggleAttribute('data-hero-page', p === '/');
+  }
+  markHeroPage();
+  document.addEventListener('astro:page-load', markHeroPage);
+</script>

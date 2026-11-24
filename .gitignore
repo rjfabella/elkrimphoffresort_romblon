@@ -1,0 +1,36 @@
+# ---- Client source material (2.5 GB, never commit) ----
+REFERENCES/
+_scratch/
+
+# ---- Node / Astro ----
+node_modules/
+dist/
+.astro/
+.output/
+.vercel/
+.netlify/
+
+# ---- Env & secrets ----
+.env
+.env.*
+!.env.example
+.dev.vars
+.wrangler/
+
+# ---- Logs ----
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# ---- Build caches ----
+.cache/
+*.tsbuildinfo

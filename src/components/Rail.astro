@@ -1,0 +1,90 @@
+---
+/**
+ * Horizontal snap rail - the primary "horizontal transition" of the site.
+ *
+ * Mobile: native momentum swipe with scroll-snap. No JS involved in scrolling.
+ * Desktop: arrow buttons that page by roughly one viewport of the rail.
+ *
+ * The arrows are progressively enhanced; with JS off the rail still scrolls.
+ */
+interface Props {
+  label: string;
+  /** Hide arrows for rails with only one or two items. */
+  arrows?: boolean;
+  class?: string;
+}
+
+const { label, arrows = true, class: className = '' } = Astro.props;
+---
+
+<div class:list={['relative group/rail', className]} data-rail-root>
+  {
+    arrows && (
+      <div class="pointer-events-none absolute -top-14 right-0 hidden gap-2 lg:flex">
+        <button
+          type="button"
+          data-rail-prev
+          disabled
+          class="pointer-events-auto grid h-10 w-10 place-items-center rounded-full border border-sand-300 bg-white text-ink-700 transition-all duration-200 hover:border-ocean-800 hover:text-ocean-800 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-sand-300 disabled:hover:text-ink-700"
+        >
+          <span class="sr-only">Scroll {label} left</span>
+          <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+            <path d="M15.4 4.6 8 12l7.4 7.4 1.4-1.4-6-6 6-6z" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          data-rail-next
+          class="pointer-events-auto grid h-10 w-10 place-items-center rounded-full border border-sand-300 bg-white text-ink-700 transition-all duration-200 hover:border-ocean-800 hover:text-ocean-800 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-sand-300 disabled:hover:text-ink-700"
+        >
+          <span class="sr-only">Scroll {label} right</span>
+          <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+            <path d="M8.6 4.6 16 12l-7.4 7.4-1.4-1.4 6-6-6-6z" />
+          </svg>
+        </button>
+      </div>
+    )
+  }
+
+  <ul class="rail" data-rail aria-label={label}>
+    <slot />
+  </ul>
+</div>
+
+<script>
+  function initRails() {
+    document.querySelectorAll<HTMLElement>('[data-rail-root]').forEach((root) => {
+      if (root.dataset.init === '1') return;
+      root.dataset.init = '1';
+
+      const rail = root.querySelector<HTMLElement>('[data-rail]');
+      const prev = root.querySelector<HTMLButtonElement>('[data-rail-prev]');
+      const next = root.querySelector<HTMLButtonElement>('[data-rail-next]');
+      if (!rail) return;
+
+      const page = () => Math.round(rail.clientWidth * 0.8);
+
+      const sync = () => {
+        if (!prev || !next) return;
+        // 2px tolerance for sub-pixel scroll widths.
+        const max = rail.scrollWidth - rail.clientWidth - 2;
+        prev.disabled = rail.scrollLeft <= 2;
+        next.disabled = rail.scrollLeft >= max;
+      };
+
+      prev?.addEventListener('click', () =>
+        rail.scrollBy({ left: -page(), behavior: 'smooth' }),
+      );
+      next?.addEventListener('click', () =>
+        rail.scrollBy({ left: page(), behavior: 'smooth' }),
+      );
+
+      rail.addEventListener('scroll', sync, { passive: true });
+      new ResizeObserver(sync).observe(rail);
+      sync();
+    });
+  }
+
+  initRails();
+  document.addEventListener('astro:page-load', initRails);
+</script>

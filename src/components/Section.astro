@@ -1,0 +1,87 @@
+---
+/**
+ * Standard section wrapper: eyebrow, heading, lead paragraph, content slot.
+ * Keeps vertical rhythm and reveal behaviour identical across every page.
+ */
+interface Props {
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  /** Tighter top padding where a section follows another closely related one. */
+  tight?: boolean;
+  /** Full-bleed sections manage their own gutters. */
+  bleed?: boolean;
+  tone?: 'sand' | 'white' | 'ocean';
+  id?: string;
+  /** Align the header block centrally rather than to the left. */
+  center?: boolean;
+  class?: string;
+  headingLevel?: 'h1' | 'h2';
+}
+
+const {
+  eyebrow,
+  title,
+  lead,
+  tight = false,
+  bleed = false,
+  tone = 'sand',
+  id,
+  center = false,
+  class: className = '',
+  headingLevel = 'h2',
+} = Astro.props;
+
+const Heading = headingLevel;
+
+const toneClass = {
+  sand: 'bg-sand-50 text-ink-900',
+  white: 'bg-white text-ink-900',
+  ocean: 'bg-ocean-950 text-sand-100',
+}[tone];
+
+const hasHeader = Boolean(eyebrow || title || lead);
+---
+
+<section
+  id={id}
+  class:list={[toneClass, tight ? 'py-12 sm:py-16' : 'py-16 sm:py-24', className]}
+>
+  <div class:list={[bleed ? 'shell-wide' : 'shell']}>
+    {
+      hasHeader && (
+        <header
+          data-reveal
+          class:list={[
+            'max-w-2xl',
+            center && 'mx-auto text-center',
+            Astro.slots.has('default') && 'mb-10 sm:mb-14',
+          ]}
+        >
+          {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+          {title && (
+            <Heading
+              class:list={[
+                'text-display mt-3',
+                tone === 'ocean' ? 'text-white' : 'text-ocean-950',
+              ]}
+            >
+              {title}
+            </Heading>
+          )}
+          {lead && (
+            <p
+              class:list={[
+                'mt-4 text-base leading-relaxed sm:text-lg',
+                tone === 'ocean' ? 'text-sand-300' : 'text-ink-700',
+              ]}
+            >
+              {lead}
+            </p>
+          )}
+        </header>
+      )
+    }
+    <slot />
+  </div>
+</section>

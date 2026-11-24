@@ -1,0 +1,221 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/Section.astro';
+import PhotoGrid from '../../components/PhotoGrid.astro';
+import BookingChannels from '../../components/BookingChannels.astro';
+import RoomCard from '../../components/RoomCard.astro';
+import Rail from '../../components/Rail.astro';
+import Schema from '../../components/Schema.astro';
+import { rooms } from '../../data/rooms';
+import { getPhotos } from '../../lib/photos';
+import { peso, guests } from '../../lib/format';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return rooms.map((room) => ({ params: { slug: room.slug }, props: { room } }));
+}
+
+const { room } = Astro.props;
+const photos = getPhotos(room.photoCategory);
+const hero = photos[0];
+const rest = photos.slice(1);
+const others = rooms.filter((r) => r.slug !== room.slug);
+
+const messengerHref = `${site.contact.messenger}?text=${encodeURIComponent(
+  `Hi! I would like to check availability for the ${room.name}.`,
+)}`;
+import { url } from '../../lib/link';
+---
+
+<Base
+  title={`${room.name} — Rooms`}
+  description={`${room.summary} ${guests(room.maxGuests)}, ${room.size} sqm, from ${peso(room.rate)} a night at El Krimphoff Resort, Romblon.`}
+>
+  <Schema
+    slot="head"
+    type="page"
+    breadcrumbs={[
+      { name: 'Rooms', href: '/rooms' },
+      { name: room.name, href: `/rooms/${room.slug}` },
+    ]}
+  />
+
+  <!-- Hero: the image morphs in from the card on the rooms index -->
+  <section class="relative isolate overflow-hidden bg-ocean-950">
+    {
+      hero && (
+        <Image
+          src={hero.src}
+          alt={`${room.name} at El Krimphoff Resort`}
+          widths={[640, 1024, 1536, 2200]}
+          sizes="100vw"
+          loading="eager"
+          fetchpriority="high"
+          transition:name={`room-${room.slug}`}
+          class="absolute inset-0 -z-10 h-full w-full object-cover opacity-65"
+        />
+      )
+    }
+    <div
+      class="absolute inset-0 -z-10 bg-gradient-to-b from-ocean-950/75 via-ocean-950/40 to-ocean-950/90"
+    >
+    </div>
+
+    <div class="shell pb-14 pt-[calc(var(--header-h)+3.5rem)] sm:pb-20 sm:pt-[calc(var(--header-h)+5rem)]">
+      <a
+        href={url('/rooms')}
+        class="inline-flex items-center gap-1.5 text-sm font-medium text-sand-300 transition-colors hover:text-white"
+      >
+        <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+          <path d="M15.4 4.6 8 12l7.4 7.4 1.4-1.4-6-6 6-6z"></path>
+        </svg>
+        All rooms
+      </a>
+
+      <h1 class="text-display mt-5 text-white">{room.name}</h1>
+
+      <ul class="mt-6 flex flex-wrap gap-2.5">
+        <li
+          class="rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-sm text-white backdrop-blur-sm"
+        >
+          {guests(room.maxGuests)}
+        </li>
+        <li
+          class="rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-sm text-white backdrop-blur-sm"
+        >
+          {room.size} sqm
+        </li>
+        <li
+          class="rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-sm text-white backdrop-blur-sm"
+        >
+          {room.placement}
+        </li>
+        {
+          room.views.map((v) => (
+            <li class="rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-sm text-white backdrop-blur-sm">
+              {v}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Detail + booking panel -->
+  <Section tone="white">
+    <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+      <div data-reveal>
+        <h2 class="text-title text-ocean-950">About this room</h2>
+        <p class="mt-4 text-base leading-relaxed text-ink-700 sm:text-lg">
+          {room.description}
+        </p>
+
+        {
+          room.bedConfig && (
+            <div class="mt-8">
+              <h3 class="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
+                Beds
+              </h3>
+              <p class="mt-2 text-base text-ink-900">{room.bedConfig}</p>
+            </div>
+          )
+        }
+
+        {
+          room.inclusions.length > 0 ? (
+            <div class="mt-8">
+              <h3 class="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
+                Included
+              </h3>
+              <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+                {room.inclusions.map((inc) => (
+                  <li class="flex items-start gap-2 text-sm text-ink-700">
+                    <svg
+                      viewBox="0 0 24 24"
+                      class="mt-0.5 h-4 w-4 shrink-0 fill-current text-sunset-600"
+                      aria-hidden="true"
+                    >
+                      <path d="M9.6 16.6 5 12l1.4-1.4 3.2 3.2 8-8L19 7.2z" />
+                    </svg>
+                    {inc}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p class="mt-8 rounded-card border border-sand-300 bg-sand-100 p-5 text-sm leading-relaxed text-ink-700">
+              Bed configuration and the full list of inclusions are confirmed when you
+              book. Message us and we will send the details for your dates.
+            </p>
+          )
+        }
+      </div>
+
+      <!-- Sticky booking panel on desktop -->
+      <aside data-reveal class="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start">
+        <div class="rounded-card border border-sand-300 bg-sand-50 p-6 shadow-soft">
+          <p class="leading-none">
+            <span class="text-sm text-ink-500">from</span><br />
+            <span class="font-display text-4xl font-semibold text-ocean-900">
+              {peso(room.rate)}
+            </span>
+            <span class="text-sm text-ink-500">/ night</span>
+          </p>
+
+          <a
+            href={messengerHref}
+            target="_blank"
+            rel="noopener"
+            class="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-sunset-600 px-6 py-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-sunset-700"
+          >
+            Check availability
+          </a>
+          <a
+            href={site.contact.phoneHref}
+            class="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-ocean-800 px-6 py-4 text-sm font-semibold text-ocean-800 transition-colors duration-200 hover:bg-ocean-800 hover:text-white"
+          >
+            {site.contact.phone}
+          </a>
+
+          <p class="mt-5 border-t border-sand-300 pt-5 text-xs leading-relaxed text-ink-500">
+            Booking direct means no platform fees. The front desk is open 24 hours.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </Section>
+
+  <!-- Photos -->
+  {
+    rest.length > 0 && (
+      <Section eyebrow="Gallery" title={`Inside the ${room.name}`} tight>
+        <PhotoGrid photos={rest} alt={room.name} id={`room-${room.slug}`} />
+      </Section>
+    )
+  }
+
+  <!-- Booking channels -->
+  <Section
+    tone="white"
+    tight
+    eyebrow="Reserve"
+    title="Book this room"
+    lead="Message us for the best rate, or reserve through your usual platform."
+  >
+    <BookingChannels roomName={room.name} compact />
+  </Section>
+
+  <!-- Other rooms -->
+  <Section eyebrow="Also available" title="Other rooms">
+    <Rail label="other rooms">
+      {
+        others.map((r, i) => (
+          <li class="rail-item">
+            <RoomCard room={r} variant="rail" index={i} />
+          </li>
+        ))
+      }
+    </Rail>
+  </Section>
+</Base>

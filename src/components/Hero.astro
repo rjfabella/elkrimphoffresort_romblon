@@ -1,0 +1,206 @@
+---
+/**
+ * Home hero.
+ *
+ * Uses a still image as the LCP element - always. The video loop, when it
+ * exists, fades in over the top only after it can play, so it never delays
+ * the largest contentful paint and never blocks a slow connection.
+ *
+ * The loop is produced by scripts/prepare-video.mjs from the 905 MB promo
+ * video. If it has not been generated yet the hero degrades to the still with
+ * no markup change needed.
+ */
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { getHero, pick } from '../lib/photos';
+import { rateFrom } from '../data/rooms';
+import { peso } from '../lib/format';
+import { url } from '../lib/link';
+
+/**
+ * When prepare-video.mjs has run it leaves hero-still.jpg here - the exact
+ * first frame of the loop, so the video fades in over an identical image
+ * rather than cutting to a different scene. Globbed rather than imported
+ * because the file does not exist on a fresh clone.
+ */
+const stills = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/assets/hero/hero-still.{jpg,jpeg,png}',
+  { eager: true },
+);
+const stillOverride = Object.values(stills)[0]?.default;
+const fallback = pick('property', 0) ?? getHero('pool');
+const still: ImageMetadata | undefined = stillOverride ?? fallback?.src;
+
+const hasVideo = existsSync(
+  path.resolve(process.cwd(), 'public', 'media', 'hero-loop.mp4'),
+);
+---
+
+<section class="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden">
+  <!-- Backdrop -->
+  <div class="absolute inset-0 -z-10">
+    {
+      still && (
+        <Image
+          src={still}
+          alt=""
+          widths={[640, 1024, 1536, 2200]}
+          sizes="100vw"
+          loading="eager"
+          fetchpriority="high"
+          data-parallax
+          class="h-full w-full object-cover"
+        />
+      )
+    }
+
+    {
+      hasVideo && (
+        <video
+          id="hero-video"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-hidden="true"
+          class="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-1000"
+        >
+          <source src={url('/media/hero-loop.mp4')} type="video/mp4" />
+        </video>
+      )
+    }
+
+    <!-- Legibility scrim: darker at the bottom where the type sits. -->
+    <div
+      class="absolute inset-0 bg-gradient-to-b from-ocean-950/55 via-ocean-950/25 to-ocean-950/85"
+    >
+    </div>
+  </div>
+
+  <div class="shell pb-28 pt-32 sm:pb-24">
+    <div class="max-w-3xl">
+      <p
+        data-reveal-static
+        class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-medium text-white backdrop-blur-sm"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-sunset-300"></span>
+        Romblon Island &middot; Philippines
+      </p>
+
+      <h1
+        data-reveal-static
+        class="text-hero mt-6 font-display font-semibold text-white [text-shadow:0_2px_30px_rgb(10_39_64_/_0.45)]"
+      >
+        Your Paradise,<br />
+        <span class="text-sunset-300">Your Story,</span><br />
+        Your Escape.
+      </h1>
+
+      <p
+        data-reveal-static
+        class="mt-6 max-w-xl text-base leading-relaxed text-sand-100 sm:text-lg"
+      >
+        A seaside hotel and restaurant fifteen minutes from Romblon Port, with sea-view
+        rooms, a bayside kitchen, a saltwater spa and four venues for the occasions
+        worth gathering for.
+      </p>
+
+      <div data-reveal-static class="mt-9 flex flex-wrap items-center gap-3">
+        <a
+          href={url('/book')}
+          class="inline-flex items-center gap-2 rounded-full bg-sunset-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lift transition-all duration-200 hover:bg-sunset-700 active:scale-[0.98]"
+        >
+          Book your stay
+          <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+            <path d="M8.6 4.6 16 12l-7.4 7.4-1.4-1.4 6-6-6-6z"></path>
+          </svg>
+        </a>
+        <a
+          href={url('/rooms')}
+          class="inline-flex items-center gap-2 rounded-full border border-white/35 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors duration-200 hover:bg-white/15"
+        >
+          See the rooms
+        </a>
+        <p class="text-sm text-sand-200">
+          from <span class="font-semibold text-white">{peso(rateFrom)}</span> a night
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll cue -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute bottom-24 right-6 hidden flex-col items-center gap-3 lg:flex"
+  >
+    <span class="text-[0.6rem] uppercase tracking-[0.25em] text-white/70">Scroll</span>
+    <span class="scroll-cue block h-12 w-px bg-gradient-to-b from-white/70 to-transparent"
+    ></span>
+  </div>
+</section>
+
+<style>
+  @keyframes cue {
+    0% {
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+    45% {
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+    55% {
+      transform: scaleY(1);
+      transform-origin: bottom;
+    }
+    100% {
+      transform: scaleY(0);
+      transform-origin: bottom;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-cue {
+      animation: cue 2.6s var(--ease-in-out-soft) infinite;
+    }
+  }
+</style>
+
+<script>
+  /**
+   * Only load the hero loop when the connection can afford it and the user has
+   * not asked for reduced motion. Saves ~3 MB on a slow or metered connection,
+   * which matters a lot on mobile data in Romblon.
+   */
+  function initHeroVideo() {
+    const video = document.getElementById('hero-video') as HTMLVideoElement | null;
+    if (!video) return;
+    if (video.dataset.init === '1') return;
+    video.dataset.init = '1';
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const conn = (navigator as any).connection;
+    if (conn?.saveData) return;
+    if (conn?.effectiveType && /2g/.test(conn.effectiveType)) return;
+
+    video.preload = 'auto';
+    video.load();
+    video.addEventListener(
+      'canplay',
+      () => {
+        video.classList.remove('opacity-0');
+        video.play().catch(() => {
+          /* Autoplay refused - the still image stays, which is fine. */
+        });
+      },
+      { once: true },
+    );
+  }
+
+  initHeroVideo();
+  document.addEventListener('astro:page-load', initHeroVideo);
+</script>

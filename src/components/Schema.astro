@@ -1,0 +1,154 @@
+---
+/**
+ * JSON-LD structured data (Agreement S.II.9, basic SEO setup).
+ *
+ * Only facts we actually hold are emitted. Anything the client has not yet
+ * confirmed - email, Google Business Profile, room inclusions - is omitted
+ * rather than guessed, because wrong structured data is worse than none.
+ */
+import { site } from '../data/site';
+import { rooms, rateFrom, rateTo } from '../data/rooms';
+import { facilities } from '../data/facilities';
+
+interface Props {
+  type?: 'hotel' | 'restaurant' | 'page';
+  /** Breadcrumb trail, excluding Home which is prepended automatically. */
+  breadcrumbs?: { name: string; href: string }[];
+}
+
+const { type = 'page', breadcrumbs = [] } = Astro.props;
+const base = Astro.site?.origin ?? site.url;
+
+const postalAddress = {
+  '@type': 'PostalAddress',
+  streetAddress: `${site.location.street}, ${site.location.barangay}`,
+  addressLocality: site.location.locality,
+  addressRegion: site.location.region,
+  postalCode: site.location.postalCode,
+  addressCountry: site.location.countryCode,
+};
+
+const geo = {
+  '@type': 'GeoCoordinates',
+  latitude: site.location.geo.latitude,
+  longitude: site.location.geo.longitude,
+};
+
+const sameAs = [site.social.facebook, site.social.instagram, site.social.googleBusiness].filter(
+  Boolean,
+);
+
+const amenityFeatures = [
+  { name: 'Swimming pool', value: true },
+  { name: 'Restaurant', value: true },
+  { name: 'Spa', value: true },
+  { name: 'Free parking', value: true },
+  { name: 'Sea view', value: true },
+  { name: '24-hour front desk', value: true },
+  { name: 'Function rooms', value: true },
+].map((a) => ({
+  '@type': 'LocationFeatureSpecification',
+  name: a.name,
+  value: a.value,
+}));
+
+const hotel = {
+  '@context': 'https://schema.org',
+  '@type': 'Resort',
+  '@id': `${base}/#resort`,
+  name: site.name,
+  description: site.description,
+  slogan: site.tagline,
+  url: base,
+  telephone: site.contact.phone,
+  address: postalAddress,
+  geo,
+  sameAs,
+  image: `${base}/og-default.jpg`,
+  priceRange: `${rateFrom} - ${rateTo} PHP`,
+  currenciesAccepted: 'PHP',
+  checkinTime: undefined, // PENDING: client has not supplied check-in time.
+  numberOfRooms: undefined, // PENDING: unit counts per room type not supplied.
+  amenityFeature: amenityFeatures,
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ],
+    opens: '00:00',
+    closes: '23:59',
+  },
+  makesOffer: rooms.map((r) => ({
+    '@type': 'Offer',
+    name: r.name,
+    url: `${base}/rooms/${r.slug}`,
+    price: r.rate,
+    priceCurrency: 'PHP',
+    availability: 'https://schema.org/InStock',
+    itemOffered: {
+      '@type': 'HotelRoom',
+      name: r.name,
+      occupancy: {
+        '@type': 'QuantitativeValue',
+        maxValue: r.maxGuests,
+        unitText: 'guests',
+      },
+      floorSize: {
+        '@type': 'QuantitativeValue',
+        value: r.size,
+        unitCode: 'MTK',
+      },
+    },
+  })),
+};
+
+const bayside = facilities.find((f) => f.slug === 'bayside-restaurant')!;
+const restaurant = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  '@id': `${base}/dining#bayside`,
+  name: bayside.name,
+  description: bayside.description,
+  slogan: bayside.tagline,
+  url: `${base}/dining`,
+  telephone: bayside.phone,
+  servesCuisine: bayside.cuisine,
+  address: postalAddress,
+  geo,
+  openingHours: bayside.hoursISO,
+  acceptsReservations: true,
+  sameAs: bayside.links?.map((l) => l.url) ?? [],
+  // PENDING: hasMenu omitted - the client has not supplied menu highlights.
+  containedInPlace: { '@id': `${base}/#resort` },
+};
+
+const crumbs = breadcrumbs.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [{ name: 'Home', href: '/' }, ...breadcrumbs].map((c, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: c.name,
+        item: `${base}${c.href === '/' ? '' : c.href}`,
+      })),
+    }
+  : null;
+
+/** Drop undefined keys so they never reach the rendered JSON. */
+const clean = (obj: unknown) => JSON.stringify(obj, (_k, v) => (v === undefined ? undefined : v));
+
+const blocks = [
+  type === 'hotel' ? hotel : null,
+  type === 'hotel' || type === 'restaurant' ? restaurant : null,
+  crumbs,
+].filter(Boolean);
+---
+
+{blocks.map((block) => <script type="application/ld+json" set:html={clean(block)} />)}

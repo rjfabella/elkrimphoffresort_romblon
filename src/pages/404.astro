@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { nav } from '../data/site';
+import { url } from '../lib/link';
+---
+
+<Base title="Page not found" noindex>
+  <section class="grid min-h-[70svh] place-items-center bg-ocean-950 px-4 py-24 text-center">
+    <div class="max-w-lg">
+      <p class="eyebrow text-sunset-300">404</p>
+      <h1 class="text-display mt-3 text-white">This page has drifted off</h1>
+      <p class="mt-5 text-base leading-relaxed text-sand-300">
+        The page you were looking for is not here. Try one of these instead.
+      </p>
+
+      <ul class="mt-9 flex flex-wrap justify-center gap-2.5">
+        <li>
+          <a
+            href={url('/')}
+            class="inline-block rounded-full bg-sunset-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sunset-700"
+            >Home</a
+          >
+        </li>
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={url(item.href)}
+                class="inline-block rounded-full border border-white/30 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/15"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>

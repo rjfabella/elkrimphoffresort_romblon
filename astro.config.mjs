@@ -1,0 +1,44 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+import tailwindcss from '@tailwindcss/vite';
+
+/**
+ * Production runs on the custom domain at the site root.
+ * The pre-go-live preview runs on github.io under the repo path, so the GitHub
+ * Actions preview job sets BASE_PATH (and PREVIEW=1 to force noindex).
+ * Agreement §V.1: the site stays on a private preview link until the balance
+ * and the domain are paid.
+ */
+const SITE = process.env.SITE_URL ?? 'https://elkrimphoffresort.com';
+const BASE = process.env.BASE_PATH ?? '/';
+
+export default defineConfig({
+  site: SITE,
+  base: BASE,
+  trailingSlash: 'ignore',
+  build: { format: 'directory', inlineStylesheets: 'auto' },
+  prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
+  integrations: [
+    sitemap({
+      filter: (page) => !page.includes('/admin'),
+      changefreq: 'monthly',
+      lastmod: new Date(),
+    }),
+  ],
+  image: {
+    /**
+     * Deliberately NOT setting `layout`/`responsiveStyles`.
+     *
+     * A global layout makes Astro inject `height:auto` (and friends) inline on
+     * every <Image>, which beats the `h-full object-cover` used by the
+     * absolutely-positioned hero fills and makes them overflow their section.
+     * Every <Image> in this project passes explicit `widths` + `sizes`, so we
+     * keep full control of sizing in CSS instead.
+     */
+  },
+  vite: {
+    plugins: [tailwindcss()],
+    build: { cssMinify: 'lightningcss' },
+  },
+});

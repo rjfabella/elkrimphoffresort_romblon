@@ -1,0 +1,155 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import PhotoGrid from '../components/PhotoGrid.astro';
+import Schema from '../components/Schema.astro';
+import { amenityFacilities } from '../data/facilities';
+import { site } from '../data/site';
+import { getPhotos, pick } from '../lib/photos';
+
+const hero = pick('pool', 1);
+const propertyPhotos = getPhotos('property');
+
+/** Things to do nearby, from the directions the client supplied. */
+const nearby = [
+  {
+    name: 'Bon Bon Beach',
+    detail: 'The sandbar Romblon is known for, five minutes away by car.',
+  },
+  {
+    name: 'Romblon Port & town',
+    detail: 'Fifteen minutes by car or tricycle, for the market and the old church.',
+  },
+  {
+    name: 'The bridge and gazebo',
+    detail: 'On the property, at the end of the walkway over the water.',
+  },
+];
+---
+
+<Base
+  title="Amenities & Activities"
+  description="Swimming pool open 7am to 10pm, The Saltwater Massage & Spa, a 24-hour front desk, a bridge over the water, and Bon Bon Beach five minutes away."
+>
+  <Schema slot="head" type="page" breadcrumbs={[{ name: 'Amenities', href: '/amenities' }]} />
+
+  <PageHero
+    eyebrow="On the property"
+    title="Amenities & Activities"
+    lead="A pool that opens at seven, a spa by the sea, and a front desk that never closes."
+    photo={hero}
+  />
+
+  <!-- FACILITIES ----------------------------------------------------------- -->
+  <Section tone="white">
+    <div class="grid gap-y-16">
+      {
+        amenityFacilities.map((f, i) => {
+          const photos = getPhotos(f.photoCategory);
+          const lead = photos[0];
+          const flip = i % 2 === 1;
+
+          return (
+            <article
+              id={f.slug}
+              data-reveal
+              class="grid items-center gap-8 lg:grid-cols-2 lg:gap-14"
+            >
+              <div class:list={[flip && 'lg:order-2']}>
+                {lead ? (
+                  <Image
+                    src={lead.src}
+                    alt={`${f.name} at El Krimphoff Resort`}
+                    widths={[500, 800, 1100]}
+                    sizes="(min-width: 1024px) 34rem, 92vw"
+                    loading="lazy"
+                    class="aspect-[4/3] w-full rounded-card object-cover shadow-soft"
+                  />
+                ) : (
+                  <div class="grid aspect-[4/3] w-full place-items-center rounded-card border border-dashed border-sand-400 bg-sand-100 text-sm text-ink-300">
+                    Photos coming soon
+                  </div>
+                )}
+              </div>
+
+              <div class:list={[flip && 'lg:order-1']}>
+                <h2 class="text-title text-ocean-950">{f.name}</h2>
+                <p class="mt-2 inline-block rounded-full bg-sand-100 px-4 py-1.5 text-sm font-medium text-ink-700">
+                  {f.hours}
+                </p>
+                <p class="mt-5 text-base leading-relaxed text-ink-700">{f.description}</p>
+
+                {(f.phone || f.links) && (
+                  <div class="mt-6 flex flex-wrap gap-3">
+                    {f.phone && (
+                      <a
+                        href={f.phoneHref}
+                        class="inline-flex items-center gap-2 rounded-full bg-ocean-800 px-5 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-ocean-900"
+                      >
+                        {f.phone}
+                      </a>
+                    )}
+                    {f.links?.map((l) => (
+                      <a
+                        href={l.url}
+                        target="_blank"
+                        rel="noopener"
+                        class="inline-flex items-center gap-2 rounded-full border border-sand-300 px-5 py-3 text-sm font-semibold text-ink-700 transition-colors duration-200 hover:border-ocean-800 hover:text-ocean-800"
+                      >
+                        {l.label}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </Section>
+
+  <!-- NEARBY --------------------------------------------------------------- -->
+  <Section
+    eyebrow="Nearby"
+    title="What is around you"
+    lead="Romblon Island is small enough that everything is a short ride away."
+  >
+    <ul class="grid gap-5 sm:grid-cols-3">
+      {
+        nearby.map((n, i) => (
+          <li
+            data-reveal
+            style={`--reveal-delay:${i * 70}ms`}
+            class="rounded-card border border-sand-300 bg-white p-6"
+          >
+            <h3 class="font-display text-lg font-semibold text-ocean-950">{n.name}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-700">{n.detail}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p data-reveal class="mt-8 text-sm leading-relaxed text-ink-500">
+      Our front desk can help with tricycle hire, island hopping and tours &mdash;
+      <a
+        href={site.contact.messenger}
+        target="_blank"
+        rel="noopener"
+        class="text-ocean-800 underline decoration-sunset-300 underline-offset-4 hover:text-sunset-600"
+        >just ask</a
+      >.
+    </p>
+  </Section>
+
+  <!-- PROPERTY PHOTOS ------------------------------------------------------- -->
+  {
+    propertyPhotos.length > 0 && (
+      <Section tone="white" eyebrow="Gallery" title="Around the resort" tight>
+        <PhotoGrid photos={propertyPhotos} alt="El Krimphoff Resort" id="property" />
+      </Section>
+    )
+  }
+</Base>

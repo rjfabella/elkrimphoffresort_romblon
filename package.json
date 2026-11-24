@@ -1,0 +1,36 @@
+{
+  "name": "elkrimphoff-resort",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "El Krimphoff Resort — Romblon, Philippines. Phase 1: Resort Website & Booking Links Hub.",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro check && astro build",
+    "build:fast": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "media:photos": "node scripts/prepare-photos.mjs",
+    "media:video": "node scripts/prepare-video.mjs",
+    "media:logo": "node scripts/prepare-logo.mjs",
+    "media:og": "node scripts/prepare-og.mjs"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@astrojs/sitemap": "^3.2.1",
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/lexend": "^5.3.0",
+    "@tailwindcss/vite": "^4.0.17",
+    "astro": "^5.5.5",
+    "sharp": "^0.33.5",
+    "tailwindcss": "^4.0.17",
+    "typescript": "^5.8.2"
+  },
+  "allowScripts": {
+    "sharp@0.34.5": true,
+    "sharp@0.33.5": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.27.7": true
+  }
+}

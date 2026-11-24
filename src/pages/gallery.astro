@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import PhotoGrid from '../components/PhotoGrid.astro';
+import VideoFacade from '../components/VideoFacade.astro';
+import Schema from '../components/Schema.astro';
+import { getPhotos, pick } from '../lib/photos';
+
+const hero = pick('la-perla', 2);
+
+/**
+ * Gallery groups. Order matters - the first group is shown on load.
+ * Categories with no photos are dropped automatically.
+ */
+const groups = [
+  { id: 'rooms', label: 'Rooms', categories: ['standard-room', 'double-room', 'family-suite', 'deluxe-double-room'] },
+  { id: 'dining', label: 'Restaurant', categories: ['restaurant'] },
+  { id: 'venues', label: 'Venues', categories: ['isla-bonita', 'casa-amihan', 'la-perla'] },
+  { id: 'wellness', label: 'Pool & Spa', categories: ['pool', 'spa'] },
+  { id: 'resort', label: 'The resort', categories: ['property', 'information'] },
+]
+  .map((g) => ({ ...g, photos: g.categories.flatMap((c) => getPhotos(c)) }))
+  .filter((g) => g.photos.length > 0);
+
+const total = groups.reduce((n, g) => n + g.photos.length, 0);
+---
+
+<Base
+  title="Gallery"
+  description={`${total} photos of El Krimphoff Resort in Romblon - rooms, the bayside restaurant, the pool, the spa, the function venues and the property.`}
+>
+  <Schema slot="head" type="page" breadcrumbs={[{ name: 'Gallery', href: '/gallery' }]} />
+
+  <PageHero
+    eyebrow="Look around"
+    title="Gallery"
+    lead={`${total} photographs of the rooms, the restaurant, the water and everything between.`}
+    photo={hero}
+  />
+
+  <!-- VIDEO ---------------------------------------------------------------- -->
+  <Section tight>
+    <VideoFacade />
+  </Section>
+
+  <!-- FILTERABLE GRID ------------------------------------------------------- -->
+  <Section tone="white" tight>
+    <!-- Filters double as a horizontal rail on mobile -->
+    <div
+      role="tablist"
+      aria-label="Gallery categories"
+      data-gallery-tabs
+      class="rail -mt-2 mb-8 lg:mx-0 lg:flex-wrap lg:px-0"
+    >
+      {
+        groups.map((g, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${g.id}`}
+            aria-controls={`panel-${g.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            data-gallery-tab={g.id}
+            class="rail-item rounded-full border border-sand-300 px-5 py-2.5 text-sm font-medium text-ink-700 transition-colors duration-200 hover:border-ocean-800 aria-selected:border-ocean-900 aria-selected:bg-ocean-900 aria-selected:text-white"
+          >
+            {g.label}
+            <span class="ml-1.5 text-xs opacity-60">{g.photos.length}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    {
+      groups.map((g, i) => (
+        <div
+          role="tabpanel"
+          id={`panel-${g.id}`}
+          aria-labelledby={`tab-${g.id}`}
+          data-gallery-panel={g.id}
+          hidden={i !== 0}
+        >
+          <PhotoGrid photos={g.photos} alt={g.label} variant="mosaic" id={`gallery-${g.id}`} />
+        </div>
+      ))
+    }
+  </Section>
+</Base>
+
+<script>
+  function initGalleryTabs() {
+    const tablist = document.querySelector<HTMLElement>('[data-gallery-tabs]');
+    if (!tablist || tablist.dataset.init === '1') return;
+    tablist.dataset.init = '1';
+
+    const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[data-gallery-tab]')];
+
+    const select = (id: string) => {
+      tabs.forEach((tab) => {
+        const on = tab.getAttribute('data-gallery-tab') === id;
+        tab.setAttribute('aria-selected', String(on));
+      });
+      document
+        .querySelectorAll<HTMLElement>('[data-gallery-panel]')
+        .forEach((panel) => {
+          panel.hidden = panel.getAttribute('data-gallery-panel') !== id;
+        });
+    };
+
+    tablist.addEventListener('click', (e) => {
+      const tab = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-gallery-tab]');
+      if (!tab) return;
+      select(tab.getAttribute('data-gallery-tab')!);
+    });
+
+    // Left/right arrows move between tabs, per the WAI-ARIA tabs pattern.
+    tablist.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+      const next = e.key === 'ArrowRight' ? (i + 1) % tabs.length : (i - 1 + tabs.length) % tabs.length;
+      e.preventDefault();
+      tabs[next].focus();
+      select(tabs[next].getAttribute('data-gallery-tab')!);
+    });
+  }
+
+  initGalleryTabs();
+  document.addEventListener('astro:page-load', initGalleryTabs);
+</script>

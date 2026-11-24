@@ -1,0 +1,182 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import Schema from '../components/Schema.astro';
+import { venues, catering } from '../data/venues';
+import { site } from '../data/site';
+import { getPhotos, pick } from '../lib/photos';
+import { peso } from '../lib/format';
+
+const hero = pick('isla-bonita', 1);
+
+const inquiryText = encodeURIComponent(
+  'Hi! I would like to ask about booking a venue for an event.',
+);
+---
+
+<Base
+  title="Events & Functions"
+  description="Four venues at El Krimphoff Resort, Romblon - El Jardin garden for 150, Isla Bonita for 100, Casa Amihan for 60 and La Perla gazebo for 10. Catering from PHP 580 per head."
+>
+  <Schema slot="head" type="page" breadcrumbs={[{ name: 'Events', href: '/events' }]} />
+
+  <PageHero
+    eyebrow="Gather"
+    title="Events & Functions"
+    lead="Weddings, birthdays, seminars, proposals and the dinners in between. Four venues, indoors and out."
+    photo={hero}
+  />
+
+  <!-- VENUES ---------------------------------------------------------------- -->
+  <Section tone="white">
+    <div class="grid gap-y-14">
+      {
+        venues.map((venue, i) => {
+          const photos = getPhotos(venue.photoCategory);
+          const lead = photos[0] ?? (venue.slug === 'el-jardin' ? pick('property', 1) : null);
+          const flip = i % 2 === 1;
+
+          return (
+            <article
+              id={venue.slug}
+              data-reveal
+              class="grid items-center gap-8 lg:grid-cols-2 lg:gap-14"
+            >
+              <div class:list={[flip && 'lg:order-2']}>
+                {lead ? (
+                  <Image
+                    src={lead.src}
+                    alt={`${venue.name} at El Krimphoff Resort`}
+                    widths={[500, 800, 1100]}
+                    sizes="(min-width: 1024px) 34rem, 92vw"
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    class="aspect-[4/3] w-full rounded-card object-cover shadow-soft"
+                  />
+                ) : (
+                  <div class="grid aspect-[4/3] w-full place-items-center rounded-card border border-dashed border-sand-400 bg-sand-100 text-sm text-ink-300">
+                    Photos coming soon
+                  </div>
+                )}
+              </div>
+
+              <div class:list={[flip && 'lg:order-1']}>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="rounded-full bg-ocean-900 px-3.5 py-1.5 text-xs font-semibold text-white">
+                    Up to {venue.capacity} pax
+                  </span>
+                  {venue.airconditioned && (
+                    <span class="rounded-full border border-sand-300 px-3.5 py-1.5 text-xs font-medium text-ink-700">
+                      Air-conditioned
+                    </span>
+                  )}
+                  <span class="rounded-full border border-sand-300 px-3.5 py-1.5 text-xs font-medium text-ink-700">
+                    {venue.enclosed ? 'Enclosed' : 'Open air'}
+                  </span>
+                </div>
+
+                <h2 class="text-title mt-4 text-ocean-950">{venue.name}</h2>
+                <p class="mt-1.5 text-sm text-ink-500">{venue.location}</p>
+                <p class="mt-5 text-base leading-relaxed text-ink-700">{venue.description}</p>
+
+                <ul class="mt-5 flex flex-wrap gap-2">
+                  {venue.bestFor.map((b) => (
+                    <li class="rounded-full bg-sunset-50 px-3.5 py-1.5 text-xs font-medium text-sunset-700">
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+
+                <div class="mt-7 flex flex-wrap items-center gap-5 border-t border-sand-200 pt-5">
+                  <p class="leading-none">
+                    <span class="font-display text-3xl font-semibold text-ocean-900">
+                      {peso(venue.fee)}
+                    </span>
+                    <span class="text-sm text-ink-500"> / {venue.hours} hours</span>
+                  </p>
+                  <a
+                    href={`${site.contact.messenger}?text=${encodeURIComponent(`Hi! I would like to ask about booking ${venue.name} for an event.`)}`}
+                    target="_blank"
+                    rel="noopener"
+                    class="inline-flex items-center gap-2 rounded-full bg-sunset-600 px-5 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-sunset-700"
+                  >
+                    Enquire about {venue.name}
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </Section>
+
+  <!-- CATERING + the venue-fee caveat the client asked to keep visible ------- -->
+  <Section tone="ocean">
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <div data-reveal>
+        <p class="eyebrow">Food & drink</p>
+        <h2 class="text-display mt-3 text-white">Catering by Bayside Restaurant</h2>
+        <p class="mt-5 text-base leading-relaxed text-sand-300">
+          Filipino, Italian and American menus for groups, from
+          <span class="font-semibold text-white">{peso(catering.pricePerHead)} per head</span>.
+          Message Bayside Restaurant directly for menu options and a quote for your
+          guest count.
+        </p>
+      </div>
+
+      <div data-reveal class="rounded-card border border-sunset-500/40 bg-sunset-600/10 p-7">
+        <h3 class="font-display text-lg font-semibold text-white">
+          What the venue fee covers
+        </h3>
+        <p class="mt-3 text-base leading-relaxed text-sand-200">
+          {catering.note}
+        </p>
+        <a
+          href="https://www.facebook.com/baysiderestaurantph"
+          target="_blank"
+          rel="noopener"
+          class="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-ocean-950 transition-colors duration-200 hover:bg-sand-200"
+        >
+          Message Bayside Restaurant
+        </a>
+      </div>
+    </div>
+  </Section>
+
+  <!-- INQUIRY (Agreement S.II.5: Messenger, phone and email) ----------------- -->
+  <Section
+    eyebrow="Enquiries"
+    title="Tell us what you are planning"
+    lead="Weddings, functions and group bookings. Message us with your date and guest count and we will come back with availability and a quote."
+    center
+  >
+    <div data-reveal class="mx-auto flex max-w-xl flex-wrap justify-center gap-3">
+      <a
+        href={`${site.contact.messenger}?text=${inquiryText}`}
+        target="_blank"
+        rel="noopener"
+        class="inline-flex items-center gap-2 rounded-full bg-sunset-600 px-7 py-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-sunset-700"
+      >
+        Message us
+      </a>
+      <a
+        href={site.contact.phoneHref}
+        class="inline-flex items-center gap-2 rounded-full border border-ocean-800 px-7 py-4 text-sm font-semibold text-ocean-800 transition-colors duration-200 hover:bg-ocean-800 hover:text-white"
+      >
+        {site.contact.phone}
+      </a>
+      {
+        site.contact.email && (
+          <a
+            href={`mailto:${site.contact.email}`}
+            class="inline-flex items-center gap-2 rounded-full border border-ocean-800 px-7 py-4 text-sm font-semibold text-ocean-800 transition-colors duration-200 hover:bg-ocean-800 hover:text-white"
+          >
+            {site.contact.email}
+          </a>
+        )
+      }
+    </div>
+  </Section>
+</Base>

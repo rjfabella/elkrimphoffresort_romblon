@@ -1,0 +1,108 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import BookingChannels from '../components/BookingChannels.astro';
+import RoomCard from '../components/RoomCard.astro';
+import Rail from '../components/Rail.astro';
+import Schema from '../components/Schema.astro';
+import { rooms, rateFrom } from '../data/rooms';
+import { site } from '../data/site';
+import { pick } from '../lib/photos';
+import { peso } from '../lib/format';
+
+const hero = pick('family-suite', 1);
+---
+
+<Base
+  title="Book Now"
+  description={`Book El Krimphoff Resort in Romblon direct for the best rate, or through Agoda, Booking.com or Expedia. Rooms from ${peso(rateFrom)} a night.`}
+>
+  <Schema slot="head" type="page" breadcrumbs={[{ name: 'Book', href: '/book' }]} />
+
+  <PageHero
+    eyebrow="Reserve"
+    title="Book your stay"
+    lead="Message us directly for the best available rate, or reserve through the platform you already use. Every option goes to the same calendar."
+    photo={hero}
+  />
+
+  <Section tone="white">
+    <BookingChannels />
+
+    <aside
+      data-reveal
+      class="mt-10 rounded-card border border-ocean-200 bg-ocean-50 p-6 sm:p-8"
+    >
+      <h2 class="font-display text-xl font-semibold text-ocean-950">
+        Why book direct?
+      </h2>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-3">
+        <li class="flex gap-2.5 text-sm leading-relaxed text-ink-700">
+          <svg
+            viewBox="0 0 24 24"
+            class="mt-0.5 h-4 w-4 shrink-0 fill-current text-sunset-600"
+            aria-hidden="true"
+          >
+            <path d="M9.6 16.6 5 12l1.4-1.4 3.2 3.2 8-8L19 7.2z"></path>
+          </svg>
+          <span>No platform commission, so we can offer our best rate.</span>
+        </li>
+        <li class="flex gap-2.5 text-sm leading-relaxed text-ink-700">
+          <svg
+            viewBox="0 0 24 24"
+            class="mt-0.5 h-4 w-4 shrink-0 fill-current text-sunset-600"
+            aria-hidden="true"
+          >
+            <path d="M9.6 16.6 5 12l1.4-1.4 3.2 3.2 8-8L19 7.2z"></path>
+          </svg>
+          <span>Talk to the people who will actually check you in.</span>
+        </li>
+        <li class="flex gap-2.5 text-sm leading-relaxed text-ink-700">
+          <svg
+            viewBox="0 0 24 24"
+            class="mt-0.5 h-4 w-4 shrink-0 fill-current text-sunset-600"
+            aria-hidden="true"
+          >
+            <path d="M9.6 16.6 5 12l1.4-1.4 3.2 3.2 8-8L19 7.2z"></path>
+          </svg>
+          <span>Special requests, early arrivals and group rates are easier to arrange.</span>
+        </li>
+      </ul>
+    </aside>
+  </Section>
+
+  <Section eyebrow="Choose a room" title="What are you booking?">
+    <Rail label="rooms">
+      {
+        rooms.map((room, i) => (
+          <li class="rail-item">
+            <RoomCard room={room} variant="rail" index={i} />
+          </li>
+        ))
+      }
+    </Rail>
+  </Section>
+
+  <Section tone="ocean" tight center title="Prefer to talk it through?">
+    <div data-reveal class="mx-auto flex max-w-xl flex-wrap justify-center gap-3">
+      <a
+        href={site.contact.phoneHref}
+        class="inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 text-sm font-semibold text-ocean-950 transition-colors duration-200 hover:bg-sand-200"
+      >
+        {site.contact.phone}
+      </a>
+      <a
+        href={site.contact.messenger}
+        target="_blank"
+        rel="noopener"
+        class="inline-flex items-center gap-2 rounded-full border border-white/35 px-7 py-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white/15"
+      >
+        Chat on Messenger
+      </a>
+    </div>
+    <p data-reveal class="mt-6 text-center text-sm text-sand-400">
+      The front desk is open 24 hours.
+    </p>
+  </Section>
+</Base>

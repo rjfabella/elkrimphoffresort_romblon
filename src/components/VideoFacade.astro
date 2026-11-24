@@ -1,0 +1,105 @@
+---
+/**
+ * YouTube facade.
+ *
+ * Renders a poster image and a play button. The YouTube iframe is only
+ * injected on click, so the page costs 0 KB of third-party JavaScript and sets
+ * no cookies until the visitor actually asks to watch. youtube-nocookie.com is
+ * used so no tracking cookie is written even then.
+ *
+ * PENDING: site.social.youtubeVideoId is null until the client supplies the
+ * link to the uploaded promo film. Until then this renders a quiet
+ * "coming soon" card rather than a broken player.
+ */
+import { Image } from 'astro:assets';
+import { site } from '../data/site';
+import { pick } from '../lib/photos';
+
+const videoId = site.social.youtubeVideoId;
+const poster = pick('property', 2);
+---
+
+<div
+  data-reveal
+  class="relative overflow-hidden rounded-card bg-ocean-950"
+  data-video-facade={videoId ?? undefined}
+>
+  {
+    poster && (
+      <Image
+        src={poster.src}
+        alt=""
+        widths={[640, 1024, 1536]}
+        sizes="(min-width: 1024px) 60rem, 100vw"
+        loading="lazy"
+        class="aspect-video w-full object-cover opacity-60"
+      />
+    )
+  }
+
+  <div class="absolute inset-0 grid place-items-center bg-ocean-950/35 p-6 text-center">
+    {
+      videoId ? (
+        <button
+          type="button"
+          data-video-play
+          class="group flex flex-col items-center gap-4"
+        >
+          <span class="grid h-20 w-20 place-items-center rounded-full bg-white/95 text-ocean-950 shadow-lift transition-transform duration-300 group-hover:scale-110">
+            <svg viewBox="0 0 24 24" class="ml-1 h-8 w-8 fill-current" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </span>
+          <span class="font-display text-xl font-semibold text-white sm:text-2xl">
+            Watch the resort film
+          </span>
+          <span class="text-sm text-sand-300">Opens the video, nothing loads until you do</span>
+        </button>
+      ) : (
+        <div class="flex flex-col items-center gap-4">
+          <span class="grid h-20 w-20 place-items-center rounded-full border-2 border-white/35 text-white/60">
+            <svg viewBox="0 0 24 24" class="ml-1 h-8 w-8 fill-current" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </span>
+          <span class="font-display text-xl font-semibold text-white sm:text-2xl">
+            Resort film coming soon
+          </span>
+          <span class="max-w-sm text-sm text-sand-300">
+            Our promotional video is being uploaded. In the meantime, the gallery below
+            has the full tour.
+          </span>
+        </div>
+      )
+    }
+  </div>
+</div>
+
+<script>
+  function initVideoFacades() {
+    document
+      .querySelectorAll<HTMLElement>('[data-video-facade]')
+      .forEach((facade) => {
+        if (facade.dataset.init === '1') return;
+        facade.dataset.init = '1';
+
+        const id = facade.getAttribute('data-video-facade');
+        if (!id) return;
+
+        facade.querySelector('[data-video-play]')?.addEventListener('click', () => {
+          const iframe = document.createElement('iframe');
+          iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`;
+          iframe.title = 'El Krimphoff Resort promotional film';
+          iframe.allow =
+            'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+          iframe.allowFullscreen = true;
+          iframe.className = 'absolute inset-0 h-full w-full border-0';
+          facade.replaceChildren(iframe);
+          facade.classList.add('aspect-video');
+        });
+      });
+  }
+
+  initVideoFacades();
+  document.addEventListener('astro:page-load', initVideoFacades);
+</script>

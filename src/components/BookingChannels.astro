@@ -1,0 +1,96 @@
+---
+/**
+ * The centralised "Book Now" hub (Agreement S.II.2).
+ *
+ * Channels the client has not yet supplied a URL for render as a disabled
+ * card rather than disappearing, so the page is honest about where the resort
+ * is listed and the link is a one-line swap when it arrives.
+ */
+import { bookingChannels, site } from '../data/site';
+
+interface Props {
+  /** Optional per-room deep link, used on room detail pages. */
+  roomName?: string;
+  compact?: boolean;
+}
+
+const { roomName, compact = false } = Astro.props;
+
+const messengerText = roomName
+  ? `Hi! I would like to ask about the ${roomName}.`
+  : 'Hi! I would like to ask about booking a stay.';
+---
+
+<ul class:list={['grid gap-4', compact ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3']}>
+  {
+    bookingChannels.map((channel, i) => {
+      const isDirect = channel.id === 'direct';
+      const href = isDirect
+        ? `${site.contact.messenger}?text=${encodeURIComponent(messengerText)}`
+        : channel.url;
+
+      if (!href) {
+        return (
+          <li
+            data-reveal
+            style={`--reveal-delay:${i * 60}ms`}
+            class="flex items-center gap-4 rounded-card border border-dashed border-sand-300 bg-sand-100/60 p-5"
+          >
+            <span
+              class="h-10 w-1.5 shrink-0 rounded-full opacity-30"
+              style={`background:${channel.color}`}
+            />
+            <div class="min-w-0">
+              <p class="font-semibold text-ink-500">{channel.name}</p>
+              <p class="mt-0.5 text-sm text-ink-300">Listing link coming soon</p>
+            </div>
+          </li>
+        );
+      }
+
+      return (
+        <li data-reveal style={`--reveal-delay:${i * 60}ms`}>
+          <a
+            href={href}
+            target="_blank"
+            rel={isDirect ? 'noopener' : 'noopener nofollow'}
+            class:list={[
+              'group flex h-full items-center gap-4 rounded-card border p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift',
+              isDirect
+                ? 'border-sunset-600 bg-sunset-50'
+                : 'border-sand-300 bg-white hover:border-ocean-400',
+            ]}
+          >
+            <span
+              class="h-10 w-1.5 shrink-0 rounded-full"
+              style={`background:${channel.color}`}
+            />
+            <div class="min-w-0 flex-1">
+              <p
+                class:list={[
+                  'font-semibold',
+                  isDirect ? 'text-sunset-700' : 'text-ocean-950',
+                ]}
+              >
+                {channel.name}
+                {isDirect && (
+                  <span class="ml-2 rounded-full bg-sunset-600 px-2 py-0.5 align-middle text-[0.6rem] font-bold uppercase tracking-wider text-white">
+                    Best rate
+                  </span>
+                )}
+              </p>
+              <p class="mt-0.5 text-sm text-ink-500">{channel.blurb}</p>
+            </div>
+            <svg
+              viewBox="0 0 24 24"
+              class="h-4 w-4 shrink-0 fill-current text-ink-300 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-sunset-600"
+              aria-hidden="true"
+            >
+              <path d="M8.6 4.6 16 12l-7.4 7.4-1.4-1.4 6-6-6-6z" />
+            </svg>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>

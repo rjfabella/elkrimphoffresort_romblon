@@ -1,0 +1,50 @@
+---
+/**
+ * Compact hero for inner pages. Shorter than the home hero so the content
+ * starts above the fold on a phone.
+ */
+import { Image } from 'astro:assets';
+import type { Photo } from '../lib/photos';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  photo?: Photo | null;
+  /** Shared-element name so the image morphs in from the previous page. */
+  transitionName?: string;
+}
+
+const { eyebrow, title, lead, photo, transitionName } = Astro.props;
+---
+
+<section class="relative isolate overflow-hidden bg-ocean-950">
+  {
+    photo && (
+      <Image
+        src={photo.src}
+        alt=""
+        widths={[640, 1024, 1536, 2200]}
+        sizes="100vw"
+        loading="eager"
+        fetchpriority="high"
+        data-parallax
+        transition:name={transitionName}
+        class="absolute inset-0 -z-10 h-full w-full object-cover opacity-70"
+      />
+    )
+  }
+  <div
+    class="absolute inset-0 -z-10 bg-gradient-to-b from-ocean-950/80 via-ocean-950/45 to-ocean-950/90"
+  >
+  </div>
+
+  <div class="shell pb-14 pt-[calc(var(--header-h)+3.5rem)] sm:pb-20 sm:pt-[calc(var(--header-h)+5rem)]">
+    <div class="max-w-2xl">
+      {eyebrow && <p class="eyebrow text-sunset-300">{eyebrow}</p>}
+      <h1 class="text-display mt-3 text-white">{title}</h1>
+      {lead && <p class="mt-5 text-base leading-relaxed text-sand-200 sm:text-lg">{lead}</p>}
+      <slot />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,277 @@
+---
+import { nav, site } from '../data/site';
+import logo from '../assets/brand/logo.png';
+import { Image } from 'astro:assets';
+
+const path = routePath(Astro.url.pathname);
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+import { url, routePath } from '../lib/link';
+---
+
+<header
+  id="site-header"
+  data-print-hide
+  class="fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-300"
+  transition:persist="header"
+>
+  <div class="shell-wide">
+    <div class="flex h-[var(--header-h)] items-center justify-between gap-4">
+      <!-- Brand lockup -->
+      <a
+        href={url('/')}
+        class="group flex items-center gap-2.5 -ml-1 rounded-lg p-1"
+        aria-label={`${site.name} home`}
+      >
+        <Image
+          src={logo}
+          alt=""
+          width={88}
+          height={67}
+          loading="eager"
+          class="h-8 w-auto shrink-0 transition-transform duration-300 group-hover:scale-105 sm:h-9"
+        />
+        <span class="flex flex-col leading-none">
+          <span
+            class="font-display text-[0.95rem] font-semibold tracking-tight text-[var(--brand-fg)] sm:text-base"
+            >El Krimphoff</span
+          >
+          <span
+            class="mt-0.5 text-[0.55rem] font-medium uppercase tracking-[0.22em] text-[var(--brand-fg-dim)]"
+            >Resort &middot; Romblon</span
+          >
+        </span>
+      </a>
+
+      <!-- Desktop nav -->
+      <nav class="hidden items-center gap-1 lg:flex" aria-label="Main">
+        {
+          nav.map((item) => (
+            <a
+              href={url(item.href)}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              class="nav-link relative rounded-full px-3.5 py-2 text-sm font-medium text-[var(--brand-fg)] transition-colors hover:text-[var(--brand-accent)] aria-[current=page]:text-[var(--brand-accent)]"
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a
+          href={url('/book')}
+          class="hidden rounded-full bg-sunset-600 px-5 py-2.5 text-sm font-semibold text-white shadow-soft transition-all duration-200 hover:bg-sunset-700 hover:shadow-lift active:scale-[0.98] sm:inline-flex"
+        >
+          Book now
+        </a>
+
+        <!-- Mobile menu trigger -->
+        <button
+          type="button"
+          id="menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          class="relative z-50 -mr-1 grid h-11 w-11 place-items-center rounded-full text-[var(--brand-fg)] lg:hidden"
+        >
+          <span class="sr-only">Toggle menu</span>
+          <span aria-hidden="true" class="relative block h-4 w-6">
+            <span
+              class="menu-line absolute left-0 top-0 h-[2px] w-full rounded bg-current transition-transform duration-300"
+            ></span>
+            <span
+              class="menu-line absolute left-0 top-[7px] h-[2px] w-full rounded bg-current transition-opacity duration-200"
+            ></span>
+            <span
+              class="menu-line absolute left-0 top-[14px] h-[2px] w-full rounded bg-current transition-transform duration-300"
+            ></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu: slides in from the right (horizontal transition) -->
+  <div
+    id="mobile-menu"
+    inert
+    class="fixed inset-0 z-40 translate-x-full bg-ocean-950 text-sand-50 transition-transform duration-400 [transition-timing-function:var(--ease-out-soft)] lg:hidden"
+  >
+    <div class="flex h-full flex-col overflow-y-auto px-6 pb-10 pt-[calc(var(--header-h)+1.5rem)]">
+      <nav class="flex flex-col" aria-label="Mobile">
+        {
+          nav.map((item, i) => (
+            <a
+              href={url(item.href)}
+              data-menu-item
+              style={`--i:${i}`}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              class="border-b border-white/10 py-4 font-display text-3xl font-semibold tracking-tight text-sand-50 transition-colors aria-[current=page]:text-sunset-300"
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <a
+        href={url('/book')}
+        data-menu-item
+        style={`--i:${nav.length}`}
+        class="mt-8 inline-flex items-center justify-center rounded-full bg-sunset-600 px-6 py-4 text-base font-semibold text-white"
+      >
+        Book now
+      </a>
+
+      <div class="mt-auto pt-10 text-sm text-sand-300">
+        <a href={site.contact.phoneHref} class="block py-1 hover:text-sunset-300"
+          >{site.contact.phone}</a
+        >
+        <p class="mt-2 leading-relaxed">{site.location.short}</p>
+        <p class="mt-1 text-sand-400">{site.contact.hours}</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  /* The header sits over the hero on pages that opt in via data-hero-page,
+     and on a solid bar everywhere else. Driven by custom properties so the
+     colour swap needs no class juggling. */
+  #site-header {
+    --brand-fg: var(--color-ink-900);
+    --brand-fg-dim: var(--color-ink-500);
+    --brand-accent: var(--color-sunset-600);
+    background-color: color-mix(in srgb, var(--color-sand-50) 88%, transparent);
+    backdrop-filter: blur(12px) saturate(150%);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--color-sand-300) 60%, transparent);
+  }
+
+  /* Over a dark hero, before the user scrolls. */
+  :global(body[data-hero-page]) #site-header:not([data-scrolled]) {
+    --brand-fg: #fff;
+    --brand-fg-dim: color-mix(in srgb, #fff 75%, transparent);
+    --brand-accent: var(--color-sunset-300);
+    background-color: transparent;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  :global(body[data-hero-page]) #site-header:not([data-scrolled]) a img {
+    filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.35));
+  }
+
+  /* Animated underline on desktop nav links. */
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.875rem;
+    bottom: 0.25rem;
+    height: 1.5px;
+    border-radius: 2px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s var(--ease-out-soft);
+  }
+
+  .nav-link:hover::after,
+  .nav-link[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  /* Open state */
+  #mobile-menu:not([inert]) {
+    transform: translateX(0);
+  }
+
+  [data-menu-item] {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+
+  #mobile-menu:not([inert]) [data-menu-item] {
+    animation: menu-item-in 0.45s var(--ease-out-soft) both;
+    animation-delay: calc(80ms + var(--i) * 45ms);
+  }
+
+  @keyframes menu-item-in {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Hamburger -> X */
+  #menu-toggle[aria-expanded='true'] {
+    color: var(--color-sand-50);
+  }
+  #menu-toggle[aria-expanded='true'] .menu-line:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  #menu-toggle[aria-expanded='true'] .menu-line:nth-child(2) {
+    opacity: 0;
+  }
+  #menu-toggle[aria-expanded='true'] .menu-line:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-menu-item] {
+      opacity: 1;
+      transform: none;
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  function initHeader() {
+    const header = document.getElementById('site-header');
+    const toggle = document.getElementById('menu-toggle');
+    const menu = document.getElementById('mobile-menu');
+    if (!header || !toggle || !menu) return;
+
+    // The header persists across view transitions, so bind listeners once.
+    if (header.dataset.init === '1') return;
+    header.dataset.init = '1';
+
+    // Solid header once the page has scrolled past the hero edge.
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        header.toggleAttribute('data-scrolled', window.scrollY > 64);
+        ticking = false;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      menu.toggleAttribute('inert', !open);
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+    };
+
+    toggle.addEventListener('click', () => {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    document.addEventListener('astro:before-swap', () => setOpen(false));
+  }
+
+  initHeader();
+  document.addEventListener('astro:page-load', initHeader);
+</script>

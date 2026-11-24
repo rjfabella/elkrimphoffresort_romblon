@@ -1,0 +1,86 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Allow the workflow to publish to Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; let a running one finish rather than cancelling it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # ---------------------------------------------------------------------
+      # Go-live switch.
+      #
+      # Before go-live (Agreement S.V.1) these are unset, so the site builds
+      # for the private preview at https://<owner>.github.io/<repo>/ and is
+      # served with noindex + "Disallow: /".
+      #
+      # To go live, set BOTH repository variables under
+      # Settings > Secrets and variables > Actions > Variables:
+      #   SITE_URL      = https://elkrimphoffresort.com
+      #   CUSTOM_DOMAIN = elkrimphoffresort.com
+      # Leave BASE_PATH unset for the custom domain - it serves from the root.
+      # ---------------------------------------------------------------------
+      SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io', github.repository_owner) }}
+      BASE_PATH: ${{ vars.SITE_URL && '/' || format('/{0}', github.event.repository.name) }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npx astro check
+
+      - name: Build
+        run: npx astro build
+
+      # GitHub Pages needs a CNAME file in the published output to serve the
+      # custom domain. Only written once CUSTOM_DOMAIN is set.
+      - name: Write CNAME
+        if: ${{ vars.CUSTOM_DOMAIN != '' }}
+        run: echo "${{ vars.CUSTOM_DOMAIN }}" > dist/CNAME
+
+      # Pages serves 404.html automatically for unknown paths.
+      - name: Report build size
+        run: |
+          echo "### Build output" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          du -sh dist >> "$GITHUB_STEP_SUMMARY"
+          echo "HTML pages: $(find dist -name '*.html' | wc -l)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Images:     $(find dist/_astro -name '*.webp' -o -name '*.avif' -o -name '*.jpg' | wc -l)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

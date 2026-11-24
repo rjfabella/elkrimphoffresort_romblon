@@ -1,0 +1,313 @@
+@import "tailwindcss";
+
+/* =============================================================================
+   EL KRIMPHOFF RESORT - DESIGN TOKENS
+   Palette seeded from the resort logo: ocean blue wave, sunset terracotta
+   lettering, palm brown, warm sand. "Warm coastal editorial."
+   These tokens are the single source of truth and are re-used by the Phase 2
+   admin dashboard so it matches the brand with no redesign.
+   ============================================================================= */
+
+@theme {
+  /* --- Ocean (primary) ------------------------------------------------- */
+  --color-ocean-50:  #F0F6FB;
+  --color-ocean-100: #DCEAF7;
+  --color-ocean-200: #B9D4EE;
+  --color-ocean-400: #6AA6DC;
+  --color-ocean-600: #2E72B8;
+  --color-ocean-700: #225A94;
+  --color-ocean-800: #1B4F7E;
+  --color-ocean-900: #11395C;
+  --color-ocean-950: #0A2740;
+
+  /* --- Sunset (accent / CTA) ------------------------------------------- */
+  --color-sunset-50:  #FEF7F0;
+  --color-sunset-100: #FBEADA;
+  --color-sunset-300: #F2B47A;
+  --color-sunset-500: #E0832F;
+  --color-sunset-600: #C96A2B;
+  --color-sunset-700: #9E4E18;
+  --color-sunset-900: #6B3410;
+
+  /* --- Palm (supporting) ----------------------------------------------- */
+  --color-palm-500: #8A5E35;
+  --color-palm-700: #5C3A1E;
+  --color-palm-900: #3A2412;
+
+  /* --- Sand / neutral --------------------------------------------------- */
+  --color-sand-50:  #FDFBF7;
+  --color-sand-100: #F7F2E9;
+  --color-sand-200: #EDE4D6;
+  --color-sand-300: #DCCDB8;
+  --color-sand-400: #C2AE93;
+
+  /* --- Ink / text ------------------------------------------------------- */
+  --color-ink-900: #1A1714;
+  --color-ink-700: #3D3832;
+  --color-ink-500: #6B635A;
+  --color-ink-300: #9A9188;
+
+  /* --- Typography ------------------------------------------------------- */
+  --font-display: "Fraunces Variable", ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: "Lexend Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-hero: clamp(2.5rem, 9vw, 6rem);
+  --text-hero--line-height: 0.95;
+  --text-hero--letter-spacing: -0.03em;
+  --text-display: clamp(2rem, 5.5vw, 3.75rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.02em;
+  --text-title: clamp(1.5rem, 3vw, 2.25rem);
+  --text-title--line-height: 1.15;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1;
+  --text-eyebrow--letter-spacing: 0.2em;
+
+  /* --- Radii and shadows ------------------------------------------------- */
+  --radius-card: 1.25rem;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 1px 2px rgb(26 23 20 / 0.04), 0 8px 24px -8px rgb(26 23 20 / 0.10);
+  --shadow-lift: 0 2px 4px rgb(26 23 20 / 0.05), 0 20px 48px -16px rgb(26 23 20 / 0.20);
+
+  /* --- Easing and motion -------------------------------------------------- */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* --- Layout ------------------------------------------------------------ */
+  --spacing-gutter: 1rem;
+}
+
+/* =============================================================================
+   BASE
+   ============================================================================= */
+
+@layer base {
+  :root {
+    --header-h: 4.25rem;
+    --bar-h: 4.25rem; /* sticky mobile action bar */
+    color-scheme: light;
+    scroll-behavior: smooth;
+    /* Offset anchor jumps so headings never hide under the sticky header. */
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root { scroll-behavior: auto; }
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-sand-50);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  /* Visible, on-brand focus ring everywhere - accessibility baseline. */
+  :focus-visible {
+    outline: 2px solid var(--color-sunset-600);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-sunset-300);
+    color: var(--color-palm-900);
+  }
+
+  /* Media never overflows its box. */
+  img, video, svg { max-width: 100%; height: auto; }
+
+  /* Skip link, visible only on keyboard focus. */
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    z-index: 100;
+  }
+  .skip-link:focus {
+    left: 1rem;
+    top: 1rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--color-ocean-900);
+    color: #fff;
+    border-radius: var(--radius-pill);
+  }
+}
+
+/* =============================================================================
+   UTILITIES
+   ============================================================================= */
+
+/* Page gutter + max width, consistent across every section. */
+@utility shell {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+  max-width: 80rem;
+  @media (width >= 40rem) { padding-inline: 1.5rem; }
+  @media (width >= 64rem) { padding-inline: 2rem; }
+}
+
+@utility shell-wide {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+  max-width: 96rem;
+  @media (width >= 40rem) { padding-inline: 1.5rem; }
+  @media (width >= 64rem) { padding-inline: 2rem; }
+}
+
+/* Small-caps label above a heading. */
+@utility eyebrow {
+  display: inline-block;
+  font-size: var(--text-eyebrow);
+  line-height: 1;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--color-sunset-600);
+}
+
+/* Horizontal snap rail - the core horizontal-transition primitive.
+   Native swipe on mobile, arrow-driven on desktop. No JS needed to scroll. */
+@utility rail {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  /* Bleed to the viewport edge on mobile so cards read as continuous. */
+  padding-inline: var(--spacing-gutter);
+  margin-inline: calc(var(--spacing-gutter) * -1);
+  padding-block: 0.5rem;
+  &::-webkit-scrollbar { display: none; }
+  @media (width >= 40rem) { gap: 1.5rem; }
+}
+
+@utility rail-item {
+  scroll-snap-align: start;
+  flex: 0 0 auto;
+}
+
+/* =============================================================================
+   MOTION - "light but good"
+   Vertical: scroll-driven reveals (CSS only where supported).
+   Horizontal: snap rails (above) + view transitions (below).
+   Everything is disabled under prefers-reduced-motion.
+   ============================================================================= */
+
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(1.25rem); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes drift-up {
+  from { transform: translateY(4%) scale(1.08); }
+  to   { transform: translateY(-4%) scale(1.08); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* --- Scroll-driven reveal ---------------------------------------------------
+   Modern browsers run this off the main thread via animation-timeline.
+   Older browsers get the IntersectionObserver fallback in Reveal.astro. */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition:
+    opacity 0.6s var(--ease-out-soft),
+    transform 0.6s var(--ease-out-soft);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal]:not([data-reveal-static]) {
+      opacity: 1;
+      transform: none;
+      transition: none;
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+/* Content above the fold must not animate - it would delay LCP. */
+[data-reveal-static] { opacity: 1; transform: none; animation: none; }
+
+/* --- Hero parallax drift --------------------------------------------------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-parallax] {
+      animation: drift-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+      will-change: transform;
+    }
+  }
+}
+
+/* --- View transitions (horizontal page-to-page) ----------------------------
+   Rooms index to room detail slides laterally; the shared hero image morphs
+   via transition:name. Driven by the Astro ClientRouter. */
+
+@keyframes vt-slide-out {
+  to { opacity: 0; transform: translateX(-2.5%); }
+}
+@keyframes vt-slide-in {
+  from { opacity: 0; transform: translateX(2.5%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: vt-slide-out 0.28s var(--ease-in-out-soft) both;
+  }
+  ::view-transition-new(root) {
+    animation: vt-slide-in 0.34s var(--ease-out-soft) both;
+  }
+}
+
+/* --- Global reduced-motion kill switch ------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}
+
+/* Print: drop chrome, keep content. */
+@media print {
+  [data-print-hide] { display: none !important; }
+  body { background: #fff; }
+}

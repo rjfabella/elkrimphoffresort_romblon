@@ -1,0 +1,216 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import PhotoGrid from '../components/PhotoGrid.astro';
+import Schema from '../components/Schema.astro';
+import { diningFacilities } from '../data/facilities';
+import { catering } from '../data/venues';
+import { getPhotos, pick } from '../lib/photos';
+import { peso } from '../lib/format';
+
+const hero = pick('restaurant', 3);
+const bayside = diningFacilities.find((f) => f.slug === 'bayside-restaurant')!;
+const seabean = diningFacilities.find((f) => f.slug === 'seabean-coffee-house')!;
+const baysidePhotos = getPhotos('restaurant');
+import { url } from '../lib/link';
+---
+
+<Base
+  title="Restaurant & Dining"
+  description="Bayside Restaurant serves Filipino, Italian and American cooking from 7am to 8pm, open to guests and walk-in diners. Seabean Coffee House from 8am."
+>
+  <Schema slot="head" type="restaurant" breadcrumbs={[{ name: 'Dining', href: '/dining' }]} />
+
+  <PageHero
+    eyebrow="Eat & drink"
+    title="Restaurant & Dining"
+    lead="Two kitchens on the property, both open to guests and walk-in diners."
+    photo={hero}
+  />
+
+  <!-- BAYSIDE RESTAURANT -------------------------------------------------- -->
+  <Section tone="white" id="bayside">
+    <div class="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16">
+      <div data-reveal>
+        <p class="eyebrow">{bayside.tagline}</p>
+        <h2 class="text-display mt-3 text-ocean-950">{bayside.name}</h2>
+        <p class="mt-5 text-base leading-relaxed text-ink-700 sm:text-lg">
+          {bayside.description}
+        </p>
+
+        <dl class="mt-8 grid gap-5 sm:grid-cols-2">
+          <div>
+            <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
+              Cuisine
+            </dt>
+            <dd class="mt-2 text-base text-ink-900">{bayside.cuisine?.join(' &middot; ')}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
+              Open
+            </dt>
+            <dd class="mt-2 text-base text-ink-900">{bayside.hours}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
+              Dine in
+            </dt>
+            <dd class="mt-2 text-base text-ink-900">Walk-ins welcome, no reservation needed</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
+              Reservations
+            </dt>
+            <dd class="mt-2 text-base">
+              <a
+                href={bayside.phoneHref}
+                class="text-ocean-800 underline decoration-sunset-300 underline-offset-4 transition-colors hover:text-sunset-600"
+              >
+                {bayside.phone}
+              </a>
+            </dd>
+          </div>
+        </dl>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a
+            href={bayside.phoneHref}
+            class="inline-flex items-center gap-2 rounded-full bg-ocean-800 px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-ocean-900"
+          >
+            Call the restaurant
+          </a>
+          {
+            bayside.links?.map((l) => (
+              <a
+                href={l.url}
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-2 rounded-full border border-sand-300 px-6 py-3.5 text-sm font-semibold text-ink-700 transition-colors duration-200 hover:border-ocean-800 hover:text-ocean-800"
+              >
+                {l.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <div data-reveal class="grid grid-cols-2 gap-3">
+        {
+          baysidePhotos.slice(0, 4).map((photo, i) => (
+            <Image
+              src={photo.src}
+              alt=""
+              widths={[300, 500, 700]}
+              sizes="(min-width: 1024px) 15rem, 45vw"
+              loading="lazy"
+              class:list={[
+                'w-full rounded-card object-cover',
+                i % 3 === 0 ? 'aspect-[3/4]' : 'aspect-square',
+                i === 1 && 'mt-8',
+                i === 3 && 'mt-8',
+              ]}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  <!-- MENU - pending client content ---------------------------------------- -->
+  <Section tight>
+    <div
+      data-reveal
+      class="rounded-card border border-dashed border-sand-400 bg-sand-100 p-8 text-center sm:p-12"
+    >
+      <p class="eyebrow">Menu</p>
+      <h2 class="text-title mt-3 text-ocean-950">Ask us what is good today</h2>
+      <p class="mx-auto mt-4 max-w-xl text-base leading-relaxed text-ink-700">
+        Our full menu changes with what the boats bring in. Message Bayside Restaurant
+        for today&rsquo;s dishes and prices, or just walk in &mdash; the kitchen is open
+        from seven in the morning.
+      </p>
+      <div class="mt-7 flex flex-wrap justify-center gap-3">
+        <a
+          href={bayside.links?.[0]?.url}
+          target="_blank"
+          rel="noopener"
+          class="inline-flex items-center gap-2 rounded-full bg-sunset-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-sunset-700"
+        >
+          Message Bayside Restaurant
+        </a>
+        <a
+          href={bayside.phoneHref}
+          class="inline-flex items-center gap-2 rounded-full border border-ocean-800 px-6 py-3.5 text-sm font-semibold text-ocean-800 transition-colors duration-200 hover:bg-ocean-800 hover:text-white"
+        >
+          {bayside.phone}
+        </a>
+      </div>
+      {
+        /*
+          PENDING (Agreement S.II.4 / S.III.6): the client has not supplied menu
+          highlights or prices. This block is the honest placeholder. Replace it
+          with a real menu-highlights grid the moment the dishes arrive.
+        */
+      }
+    </div>
+  </Section>
+
+  <!-- SEABEAN COFFEE HOUSE -------------------------------------------------- -->
+  <Section tone="white" tight id="seabean">
+    <div
+      data-reveal
+      class="grid items-center gap-8 rounded-card bg-palm-900 p-8 text-sand-100 sm:p-12 lg:grid-cols-[1fr_auto]"
+    >
+      <div>
+        <p class="eyebrow text-sunset-300">Coffee</p>
+        <h2 class="text-title mt-3 text-white">{seabean.name}</h2>
+        <p class="mt-4 max-w-xl text-base leading-relaxed text-sand-300">
+          {seabean.description}
+        </p>
+      </div>
+      <p
+        class="shrink-0 rounded-full border border-white/20 px-5 py-2.5 text-sm font-medium text-white"
+      >
+        {seabean.hours}
+      </p>
+    </div>
+  </Section>
+
+  <!-- CATERING -------------------------------------------------------------- -->
+  <Section
+    eyebrow="For your event"
+    title="Catering by Bayside Restaurant"
+    lead={`${peso(catering.pricePerHead)} per head. ${catering.note}`}
+  >
+    <div class="flex flex-wrap gap-3">
+      <a
+        href={url('/events')}
+        class="inline-flex items-center gap-2 rounded-full bg-ocean-800 px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-ocean-900"
+      >
+        See the function venues
+        <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+          <path d="M8.6 4.6 16 12l-7.4 7.4-1.4-1.4 6-6-6-6z"></path>
+        </svg>
+      </a>
+      <a
+        href={bayside.links?.[0]?.url}
+        target="_blank"
+        rel="noopener"
+        class="inline-flex items-center gap-2 rounded-full border border-ocean-800 px-6 py-3.5 text-sm font-semibold text-ocean-800 transition-colors duration-200 hover:bg-ocean-800 hover:text-white"
+      >
+        Ask about catering
+      </a>
+    </div>
+  </Section>
+
+  <!-- PHOTOS ----------------------------------------------------------------- -->
+  {
+    baysidePhotos.length > 4 && (
+      <Section tone="white" eyebrow="Gallery" title="Around the restaurant" tight>
+        <PhotoGrid photos={baysidePhotos.slice(4)} alt="Bayside Restaurant" id="dining" />
+      </Section>
+    )
+  }
+</Base>

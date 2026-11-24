@@ -1,0 +1,186 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+import { nav, site, liveBookingChannels } from '../data/site';
+import { facilities } from '../data/facilities';
+
+const year = new Date().getFullYear();
+const hoursList = facilities.filter((f) => f.slug !== 'information');
+import { url } from '../lib/link';
+---
+
+<footer
+  data-print-hide
+  class="relative mt-24 bg-ocean-950 pb-[calc(var(--bar-h)+1.5rem)] pt-16 text-sand-200 lg:pb-16"
+>
+  <div class="shell">
+    <div class="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1.1fr]">
+      <!-- Brand -->
+      <div>
+        <div class="flex items-center gap-3">
+          <Image
+            src={logo}
+            alt=""
+            width={120}
+            height={91}
+            loading="lazy"
+            class="h-11 w-auto"
+          />
+          <div class="leading-tight">
+            <p class="font-display text-xl font-semibold text-white">El Krimphoff</p>
+            <p class="text-[0.6rem] uppercase tracking-[0.22em] text-sand-400">
+              Resort &middot; Romblon
+            </p>
+          </div>
+        </div>
+
+        <p class="mt-5 max-w-xs font-display text-lg italic leading-snug text-sunset-300">
+          {site.tagline}
+        </p>
+
+        <address class="mt-5 text-sm not-italic leading-relaxed text-sand-300">
+          {site.location.street}<br />
+          {site.location.barangay}<br />
+          {site.location.locality}, {site.location.region} {site.location.postalCode}<br />
+          {site.location.country}
+        </address>
+
+        <div class="mt-5 flex gap-3">
+          <a
+            href={site.social.facebook}
+            rel="noopener"
+            target="_blank"
+            class="grid h-10 w-10 place-items-center rounded-full bg-white/10 transition-colors hover:bg-sunset-600"
+          >
+            <span class="sr-only">Facebook</span>
+            <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] fill-current" aria-hidden="true">
+              <path
+                d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06C2 17.08 5.66 21.24 10.44 22v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.91 3.77-3.91 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.78-1.63 1.57v1.89h2.78l-.44 2.91h-2.34V22C18.34 21.24 22 17.08 22 12.06Z"
+              ></path>
+            </svg>
+          </a>
+          <a
+            href={site.social.instagram}
+            rel="noopener"
+            target="_blank"
+            class="grid h-10 w-10 place-items-center rounded-full bg-white/10 transition-colors hover:bg-sunset-600"
+          >
+            <span class="sr-only">Instagram</span>
+            <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] fill-current" aria-hidden="true">
+              <path
+                d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16Zm0 6.03A3.81 3.81 0 1 0 15.81 12 3.81 3.81 0 0 0 12 8.19Zm0 6.28A2.47 2.47 0 1 1 14.47 12 2.47 2.47 0 0 1 12 14.47Zm4.85-6.43a.89.89 0 1 0-.89-.89.89.89 0 0 0 .89.89Z"
+              ></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Explore -->
+      <nav aria-label="Footer">
+        <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-sand-400">Explore</h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          {
+            nav.map((item) => (
+              <li>
+                <a href={url(item.href)} class="transition-colors hover:text-sunset-300">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href={url('/book')} class="transition-colors hover:text-sunset-300">Book now</a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Hours -->
+      <div>
+        <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-sand-400">Hours</h2>
+        <ul class="mt-4 space-y-3 text-sm">
+          <li>
+            <span class="block text-sand-100">Front desk</span>
+            <span class="text-sand-400">Open 24 hours</span>
+          </li>
+          {
+            hoursList.map((f) => (
+              <li>
+                <span class="block text-sand-100">{f.name}</span>
+                <span class="text-sand-400">{f.hours}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Contact + book -->
+      <div>
+        <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-sand-400">Reach us</h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li>
+            <a href={site.contact.phoneHref} class="transition-colors hover:text-sunset-300">
+              {site.contact.phone}
+            </a>
+          </li>
+          {
+            site.contact.email && (
+              <li>
+                <a
+                  href={`mailto:${site.contact.email}`}
+                  class="transition-colors hover:text-sunset-300"
+                >
+                  {site.contact.email}
+                </a>
+              </li>
+            )
+          }
+          <li>
+            <a
+              href={site.contact.messenger}
+              rel="noopener"
+              target="_blank"
+              class="transition-colors hover:text-sunset-300">Messenger</a
+            >
+          </li>
+          <li>
+            <a
+              href={site.location.mapsUrl}
+              rel="noopener"
+              target="_blank"
+              class="transition-colors hover:text-sunset-300">Get directions</a
+            >
+          </li>
+        </ul>
+
+        <h2 class="mt-8 text-xs font-semibold uppercase tracking-[0.18em] text-sand-400">
+          Also on
+        </h2>
+        <ul class="mt-4 flex flex-wrap gap-2 text-xs">
+          {
+            liveBookingChannels
+              .filter((c) => c.id !== 'direct')
+              .map((c) => (
+                <li>
+                  <a
+                    href={c.url!}
+                    rel="noopener nofollow"
+                    target="_blank"
+                    class="inline-block rounded-full border border-white/15 px-3 py-1.5 transition-colors hover:border-sunset-500 hover:text-sunset-300"
+                  >
+                    {c.name}
+                  </a>
+                </li>
+              ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div
+      class="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-sand-400 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p>&copy; {year} {site.name}. All rights reserved.</p>
+      <p>{site.developer.credit}</p>
+    </div>
+  </div>
+</footer>

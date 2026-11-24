@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import RoomCard from '../../components/RoomCard.astro';
+import Schema from '../../components/Schema.astro';
+import BookingChannels from '../../components/BookingChannels.astro';
+import { rooms, rateFrom } from '../../data/rooms';
+import { pick } from '../../lib/photos';
+import { peso } from '../../lib/format';
+
+const hero = pick('deluxe-double-room', 0);
+---
+
+<Base
+  title="Rooms & Rates"
+  description={`Four room types at El Krimphoff Resort, Romblon - standard, double, family suite and deluxe double. Rates from ${peso(rateFrom)} a night.`}
+>
+  <Schema slot="head" type="page" breadcrumbs={[{ name: 'Rooms', href: '/rooms' }]} />
+
+  <PageHero
+    eyebrow="Stay"
+    title="Rooms & Rates"
+    lead={`Four room types, each with its own character. Rates are per room per night, from ${peso(rateFrom)}.`}
+    photo={hero}
+  />
+
+  <Section>
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {rooms.map((room, i) => <RoomCard room={room} index={i} eager={i === 0} />)}
+    </div>
+
+    <!-- Rate note. Honest about what we do not yet know. -->
+    <aside
+      data-reveal
+      class="mt-10 rounded-card border border-sand-300 bg-sand-100 p-6 text-sm leading-relaxed text-ink-700"
+    >
+      <h2 class="font-display text-lg font-semibold text-ocean-950">Good to know</h2>
+      <ul class="mt-3 space-y-2">
+        <li class="flex gap-2">
+          <span class="text-sunset-600">&bull;</span>
+          <span>Rates shown are per room, per night, in Philippine pesos.</span>
+        </li>
+        <li class="flex gap-2">
+          <span class="text-sunset-600">&bull;</span>
+          <span
+            >Bed configuration, inclusions and current availability are confirmed when
+            you book &mdash; message us and we will send the details for your dates.</span
+          >
+        </li>
+        <li class="flex gap-2">
+          <span class="text-sunset-600">&bull;</span>
+          <span>The front desk is open 24 hours for check-in and check-out.</span>
+        </li>
+      </ul>
+    </aside>
+  </Section>
+
+  <Section
+    tone="white"
+    tight
+    eyebrow="Reserve"
+    title="Book direct, or wherever you prefer"
+    lead="Messaging us directly is the quickest way to hold a date. We are also listed on the major platforms."
+  >
+    <BookingChannels />
+  </Section>
+</Base>

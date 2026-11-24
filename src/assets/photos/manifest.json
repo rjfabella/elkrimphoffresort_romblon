@@ -1,0 +1,124 @@
+{
+  "generatedAt": "2026-11-24T14:25:21.085Z",
+  "maxEdge": 2200,
+  "quality": 80,
+  "categories": {
+    "standard-room": [
+      "01-standard-room-1.jpg",
+      "02-standard-room-2.jpg",
+      "03-standard-room-3.jpg",
+      "04-standard-room-4.jpg",
+      "05-standard-room-5.jpg",
+      "06-standard-room-6.jpg",
+      "07-standard-room-7.jpg",
+      "08-standard-room-8.jpg"
+    ],
+    "double-room": [
+      "01-double-room-1.jpg",
+      "02-double-room-2.jpg",
+      "03-double-room-3.jpg",
+      "04-double-room-4.jpg",
+      "05-double-room-5.jpg",
+      "06-double-room-6.jpg",
+      "07-double-room-7.jpg",
+      "08-double-room-8.jpg"
+    ],
+    "family-suite": [
+      "01-family-suite-1.jpg",
+      "02-family-suite-2.jpg",
+      "03-family-suite-3.jpg",
+      "04-family-suite-4.jpg",
+      "05-family-suite-5.jpg",
+      "06-family-suite-6.jpg",
+      "07-family-suite-7.jpg",
+      "08-family-suite-8.jpg"
+    ],
+    "deluxe-double-room": [
+      "01-deluxe-double-room-1.jpg",
+      "02-deluxe-double-room-2.jpg",
+      "03-deluxe-double-room-3.jpg",
+      "04-deluxe-double-room-4.jpg",
+      "05-deluxe-double-room-5.jpg",
+      "06-deluxe-double-room-6.jpg",
+      "07-deluxe-double-room-7.jpg",
+      "08-deluxe-double-room-8.jpg"
+    ],
+    "restaurant": [
+      "01-restaurant-1.jpg",
+      "02-restaurant-2.jpg",
+      "03-restaurant-3.jpg",
+      "04-restaurant-4.jpg",
+      "05-restaurant-5.jpg",
+      "06-restaurant-6.jpg",
+      "07-restaurant-7.jpg",
+      "08-restaurant-8.jpg",
+      "09-restaurant-9.jpg",
+      "10-restaurant-10.jpg",
+      "11-restaurant-11.jpg",
+      "12-restaurant-12.jpg"
+    ],
+    "spa": [
+      "01-spa-1.jpg",
+      "02-spa-2.jpg",
+      "03-spa-3.jpg",
+      "04-spa-4.jpg",
+      "05-spa-5.jpg",
+      "06-spa-6.jpg",
+      "07-spa-7.jpg",
+      "08-spa-8.jpg"
+    ],
+    "pool": [
+      "01-pool-2.jpg",
+      "02-pool-3.jpg",
+      "03-pool-4.jpg",
+      "04-pool-5.jpg"
+    ],
+    "casa-amihan": [
+      "01-casa-amihan-1.jpg",
+      "02-casa-amihan-2.jpg",
+      "03-casa-amihan-3.jpg",
+      "04-casa-amihan-4.jpg",
+      "05-casa-amihan-5.jpg",
+      "06-casa-amihan-6.jpg"
+    ],
+    "isla-bonita": [
+      "01-isla-bonita-1.jpg",
+      "02-isla-bonita-2.jpg",
+      "03-isla-bonita-3.jpg",
+      "04-isla-bonita-4.jpg",
+      "05-isla-bonita-5.jpg",
+      "06-isla-bonita-6.jpg"
+    ],
+    "la-perla": [
+      "01-la-perla-1.jpg",
+      "02-la-perla-2.jpg",
+      "03-la-perla-3.jpg",
+      "04-la-perla-4.jpg",
+      "05-la-perla-5.jpg",
+      "06-la-perla-6.jpg",
+      "07-la-perla-7.jpg",
+      "08-la-perla-8.jpg"
+    ],
+    "property": [
+      "01-proerpty-11.jpg",
+      "02-property-1.jpg",
+      "03-property-2.jpg",
+      "04-property-3.jpg",
+      "05-property-4.jpg",
+      "06-property-5.jpg",
+      "07-property-6.jpg",
+      "08-property-7.jpg",
+      "09-property-8.jpg",
+      "10-property-9.jpg",
+      "11-property-10.jpg"
+    ],
+    "information": [
+      "01-information-1.jpg",
+      "02-information-2.jpg",
+      "03-information-3.jpg",
+      "04-information-4.jpg",
+      "05-information-5.jpg",
+      "06-information-6.jpg"
+    ]
+  }
+}

@@ -1,0 +1,149 @@
+---
+/**
+ * Base layout: document head, SEO, fonts, view transitions, and the global
+ * chrome (header, footer, sticky mobile action bar).
+ */
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/fraunces/wght.css';
+import '@fontsource-variable/lexend/wght.css';
+import '../styles/global.css';
+
+// Fonts are only discovered after the CSS parses, which delays first text
+// paint. Preloading the two latin variable files pulls that forward; importing
+// them with ?url gives the hashed build path rather than a guess.
+import frauncesLatin from '@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2?url';
+import lexendLatin from '@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2?url';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileActionBar from '../components/MobileActionBar.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Relative or absolute URL for the social share image. */
+  image?: string;
+  /** Set on pages that should never be indexed. */
+  noindex?: boolean;
+  /** Suppress the page title suffix on the home page. */
+  bareTitle?: boolean;
+}
+
+const {
+  title,
+  description = site.description,
+  image,
+  noindex = false,
+  bareTitle = false,
+} = Astro.props;
+
+const pageTitle = bareTitle ? title : `${title} | ${site.name}`;
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', Astro.site);
+const ogImage = new URL(image ?? '/og-default.jpg', Astro.site);
+
+/**
+ * Agreement S.V.1: until the balance and domain are paid the site lives on a
+ * private preview link. Anything served from github.io is that preview, so it
+ * must never be indexed - otherwise the preview outranks the real domain later.
+ */
+const isPreview = Astro.site?.hostname.endsWith('github.io') ?? false;
+const blockIndexing = noindex || isPreview;
+import { url } from '../lib/link';
+---
+
+<!doctype html>
+<html lang="en-PH" class="antialiased">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    {blockIndexing && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="preload" as="font" type="font/woff2" href={lexendLatin} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={frauncesLatin} crossorigin />
+
+    <meta name="theme-color" content="#1B4F7E" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <link rel="icon" href={url('/favicon.ico')} sizes="32x32" />
+    <link rel="icon" href={url('/favicon-512x512.png')} type="image/png" sizes="512x512" />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+    <link rel="manifest" href={url('/site.webmanifest')} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_PH" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <slot name="head" />
+
+    <ClientRouter fallback="swap" />
+  </head>
+
+  <body class="min-h-dvh flex flex-col">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <Header />
+
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer />
+    <MobileActionBar />
+
+    {/*
+      Fallback for browsers without CSS scroll-driven animations (Safari < 26,
+      Firefox without the flag). Under 600 bytes, deferred, and a no-op where
+      animation-timeline is supported or the user prefers reduced motion.
+    */}
+    <script>
+      const supportsScrollTimeline =
+        CSS.supports('animation-timeline: view()');
+      const prefersReduced = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches;
+
+      function initReveals() {
+        if (supportsScrollTimeline || prefersReduced) {
+          document
+            .querySelectorAll<HTMLElement>('[data-reveal]')
+            .forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -12% 0px', threshold: 0.05 },
+        );
+
+        document
+          .querySelectorAll('[data-reveal]')
+          .forEach((el) => io.observe(el));
+      }
+
+      initReveals();
+      document.addEventListener('astro:page-load', initReveals);
+    </script>
+  </body>
+</html>
