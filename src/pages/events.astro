@@ -35,7 +35,9 @@ const inquiryText = encodeURIComponent(
       {
         venues.map((venue, i) => {
           const photos = getPhotos(venue.photoCategory);
-          const lead = photos[0] ?? (venue.slug === 'el-jardin' ? pick('property', 1) : null);
+          // El Jardin has no photo folder of its own yet, so it borrows the
+          // garden-and-gazebo frame from the property set until it is shot.
+          const lead = photos[0] ?? (venue.slug === 'el-jardin' ? pick('property', 2) : null);
           const flip = i % 2 === 1;
 
           return (

@@ -17,15 +17,21 @@ const highlights = facilities.filter((f) =>
   ['bayside-restaurant', 'saltwater-spa', 'pool', 'seabean-coffee-house'].includes(f.slug),
 );
 
-const storyPhoto = pick('property', 3);
-const bridgePhoto = pick('la-perla', 0);
+/**
+ * Photo slots are chosen deliberately, not by position. The curation order in
+ * scripts/prepare-photos.mjs puts the strongest frame of each category first,
+ * so index 0 is the lead image and the rest follow in gallery order.
+ */
+const storyPhoto = pick('property', 0); // the jetty over the turquoise shallows
+const bridgePhoto = pick('la-perla', 1); // the flagged bridge, by day
 const galleryTeaser = [
-  pick('restaurant', 1),
-  pick('deluxe-double-room', 2),
-  pick('spa', 1),
-  pick('pool', 1),
-  pick('isla-bonita', 0),
-  pick('property', 6),
+  pick('restaurant', 0), // a plated dish
+  pick('property', 1), // the heart sculpture framing the sea
+  pick('spa', 0), // the massage bed
+  pick('deluxe-double-room', 0),
+  pick('la-perla', 0), // the candlelit table for two
+  pick('pool', 0),
+  pick('property', 2), // the garden and gazebo
 ].filter((p) => p !== null);
 import { url } from '../lib/link';
 ---
@@ -142,7 +148,9 @@ import { url } from '../lib/link';
     eyebrow="On the property"
     title="Everything you need, a few steps away"
   >
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    {/* Two columns from the smallest screen: four stacked 18rem cards made the
+        section a 1,150px scroll on a phone for four tiles. */}
+    <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
       {
         highlights.map((f, i) => {
           const photo = getPhotos(f.photoCategory)[0];
@@ -151,24 +159,45 @@ import { url } from '../lib/link';
               href={url(f.kind === 'dining' ? '/dining' : '/amenities')}
               data-reveal
               style={`--reveal-delay:${i * 70}ms`}
-              class="group relative flex min-h-[18rem] flex-col justify-end overflow-hidden rounded-card bg-ocean-900 p-5 text-white"
+              class="group relative flex min-h-[13rem] flex-col justify-end overflow-hidden rounded-card bg-ocean-900 p-4 text-white sm:min-h-[17rem] sm:p-5"
             >
               {photo ? (
                 <Image
                   src={photo.src}
                   alt=""
-                  widths={[400, 600, 800]}
-                  sizes="(min-width: 1024px) 20rem, (min-width: 640px) 45vw, 92vw"
+                  widths={[300, 500, 700]}
+                  sizes="(min-width: 1024px) 18rem, 46vw"
                   loading="lazy"
                   class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 [transition-timing-function:var(--ease-out-soft)] group-hover:scale-[1.06]"
                 />
               ) : (
-                <div class="absolute inset-0 bg-gradient-to-br from-ocean-800 to-ocean-950" />
+                /* No photos supplied for this facility yet. A flat panel looked
+                   broken beside the photographic tiles, so it gets the brand
+                   gradient and a mark of its own instead. */
+                <div
+                  class="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,var(--color-ocean-700),var(--color-ocean-950))]"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="absolute right-4 top-4 h-10 w-10 fill-white/15"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 19h16v2H4v-2Zm8-17a6 6 0 0 1 6 6v3a6 6 0 0 1-5 5.92V17h3v2H8v-2h3v-.08A6 6 0 0 1 6 11V8a6 6 0 0 1 6-6Z" />
+                  </svg>
+                </div>
               )}
-              <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/90 via-ocean-950/25 to-transparent" />
+              <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/92 via-ocean-950/25 to-transparent" />
               <div class="relative">
-                <h3 class="font-display text-xl font-semibold">{f.name}</h3>
-                <p class="mt-1 text-sm text-sand-300">{f.hours}</p>
+                {/* The full name and hours wrap to three lines in a half-width
+                    card, so the compact forms are used below the sm breakpoint. */}
+                <h3 class="font-display text-base font-semibold leading-tight sm:text-xl">
+                  <span class="sm:hidden">{f.shortName ?? f.name}</span>
+                  <span class="hidden sm:inline">{f.name}</span>
+                </h3>
+                <p class="mt-1 text-xs text-sand-300 sm:text-sm">
+                  <span class="sm:hidden">{f.hoursShort}</span>
+                  <span class="hidden sm:inline">{f.hours}</span>
+                </p>
               </div>
             </a>
           );

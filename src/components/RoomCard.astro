@@ -37,7 +37,19 @@ import { url } from '../lib/link';
           src={hero.src}
           alt={`${room.name} at El Krimphoff Resort`}
           widths={[400, 600, 800, 1000]}
-          sizes="(min-width: 1024px) 24rem, (min-width: 640px) 45vw, 82vw"
+          sizes={
+            /*
+             * The two variants are genuinely different widths and need
+             * different `sizes`. A rail card is w-[82vw] on mobile; a grid
+             * card fills the column, which is the full content width (~92vw
+             * after gutters). Declaring 82vw for both under-reported the grid
+             * card by ~10%, which on a 2x or 3x phone is enough to tip the
+             * browser down a candidate and serve a visibly soft image.
+             */
+            variant === 'rail'
+              ? '(min-width: 640px) 22rem, 82vw'
+              : '(min-width: 1024px) 22rem, (min-width: 640px) 45vw, 92vw'
+          }
           loading={eager ? 'eager' : 'lazy'}
           fetchpriority={eager ? 'high' : undefined}
           transition:name={`room-${room.slug}`}

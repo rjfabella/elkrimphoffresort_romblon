@@ -7,13 +7,22 @@ import PhotoGrid from '../components/PhotoGrid.astro';
 import Schema from '../components/Schema.astro';
 import { diningFacilities } from '../data/facilities';
 import { catering } from '../data/venues';
-import { getPhotos, pick } from '../lib/photos';
+import { getPhotos } from '../lib/photos';
 import { peso } from '../lib/format';
 
-const hero = pick('restaurant', 3);
 const bayside = diningFacilities.find((f) => f.slug === 'bayside-restaurant')!;
 const seabean = diningFacilities.find((f) => f.slug === 'seabean-coffee-house')!;
 const baysidePhotos = getPhotos('restaurant');
+
+/**
+ * The curated restaurant set is ordered food-first (see prepare-photos.mjs):
+ * plated dishes and drinks, then the evening dining room and the entrance.
+ */
+const menuPhotos = baysidePhotos.slice(0, 11);
+const atmospherePhotos = baysidePhotos.slice(11);
+
+/** The lit pavilion after dark sets the mood better than a dish does. */
+const hero = atmospherePhotos[2] ?? baysidePhotos.at(-1);
 import { url } from '../lib/link';
 ---
 
@@ -45,7 +54,9 @@ import { url } from '../lib/link';
             <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
               Cuisine
             </dt>
-            <dd class="mt-2 text-base text-ink-900">{bayside.cuisine?.join(' &middot; ')}</dd>
+            {/* A literal character, not an entity: inside an expression Astro
+                escapes the string, so "&middot;" would print as text. */}
+            <dd class="mt-2 text-base text-ink-900">{bayside.cuisine?.join(' · ')}</dd>
           </div>
           <div>
             <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
@@ -98,7 +109,9 @@ import { url } from '../lib/link';
 
       <div data-reveal class="grid grid-cols-2 gap-3">
         {
-          baysidePhotos.slice(0, 4).map((photo, i) => (
+          [...atmospherePhotos.slice(0, 3), menuPhotos[10]]
+            .filter((p) => p)
+            .map((photo, i) => (
             <Image
               src={photo.src}
               alt=""
@@ -118,27 +131,54 @@ import { url } from '../lib/link';
     </div>
   </Section>
 
-  <!-- MENU - pending client content ---------------------------------------- -->
-  <Section tight>
+  <!-- FROM THE KITCHEN ------------------------------------------------------
+       The client has not supplied dish names or prices yet (Agreement S.II.4 /
+       S.III.6), but they did supply photographs of the food. Showing the plates
+       without captioning them is honest and still sells the kitchen; captions
+       and prices drop straight into this grid when they arrive. -->
+  <Section
+    tight
+    eyebrow="From the kitchen"
+    title="Grilled, wood-fired and fresh off the boat"
+    lead="Filipino plates, hand-stretched pizza and steaks off the grill. The menu shifts with the catch, so ask us what is good today."
+  >
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {
+        menuPhotos.map((photo, i) => (
+          <Image
+            src={photo.src}
+            alt="A dish served at Bayside Restaurant, El Krimphoff Resort"
+            widths={[300, 500, 700]}
+            sizes="(min-width: 1024px) 18rem, (min-width: 640px) 30vw, 46vw"
+            loading={i < 4 ? 'eager' : 'lazy'}
+            data-reveal
+            style={`--reveal-delay:${Math.min(i, 7) * 50}ms`}
+            class:list={[
+              'w-full rounded-xl object-cover',
+              // Break the grid rhythm so it reads as a spread, not a contact sheet.
+              i % 5 === 0 ? 'aspect-[4/5]' : 'aspect-square',
+            ]}
+          />
+        ))
+      }
+    </div>
+
     <div
       data-reveal
-      class="rounded-card border border-dashed border-sand-400 bg-sand-100 p-8 text-center sm:p-12"
+      class="mt-8 flex flex-col items-start gap-4 rounded-card bg-sand-100 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7"
     >
-      <p class="eyebrow">Menu</p>
-      <h2 class="text-title mt-3 text-ocean-950">Ask us what is good today</h2>
-      <p class="mx-auto mt-4 max-w-xl text-base leading-relaxed text-ink-700">
-        Our full menu changes with what the boats bring in. Message Bayside Restaurant
-        for today&rsquo;s dishes and prices, or just walk in &mdash; the kitchen is open
-        from seven in the morning.
+      <p class="max-w-md text-sm leading-relaxed text-ink-700">
+        For today&rsquo;s dishes and prices, message Bayside Restaurant &mdash; or just
+        walk in. The kitchen is open from seven in the morning until eight at night.
       </p>
-      <div class="mt-7 flex flex-wrap justify-center gap-3">
+      <div class="flex shrink-0 flex-wrap gap-3">
         <a
           href={bayside.links?.[0]?.url}
           target="_blank"
           rel="noopener"
           class="inline-flex items-center gap-2 rounded-full bg-sunset-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-sunset-700"
         >
-          Message Bayside Restaurant
+          Message the restaurant
         </a>
         <a
           href={bayside.phoneHref}
@@ -147,13 +187,6 @@ import { url } from '../lib/link';
           {bayside.phone}
         </a>
       </div>
-      {
-        /*
-          PENDING (Agreement S.II.4 / S.III.6): the client has not supplied menu
-          highlights or prices. This block is the honest placeholder. Replace it
-          with a real menu-highlights grid the moment the dishes arrive.
-        */
-      }
     </div>
   </Section>
 
@@ -207,9 +240,9 @@ import { url } from '../lib/link';
 
   <!-- PHOTOS ----------------------------------------------------------------- -->
   {
-    baysidePhotos.length > 4 && (
+    atmospherePhotos.length > 0 && (
       <Section tone="white" eyebrow="Gallery" title="Around the restaurant" tight>
-        <PhotoGrid photos={baysidePhotos.slice(4)} alt="Bayside Restaurant" id="dining" />
+        <PhotoGrid photos={atmospherePhotos} alt="Bayside Restaurant" id="dining" />
       </Section>
     )
   }

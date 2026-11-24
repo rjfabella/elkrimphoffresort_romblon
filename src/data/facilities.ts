@@ -6,8 +6,12 @@
 export interface Facility {
   slug: string;
   name: string;
+  /** Used where the full name wraps badly, e.g. the two-up cards on mobile. */
+  shortName?: string;
   /** Opening hours in 24h military form as supplied, plus a readable version. */
   hours: string;
+  /** Compact form for narrow cards, where `hours` wraps to two lines. */
+  hoursShort: string;
   hoursISO: string | null;
   tagline?: string;
   description: string;
@@ -26,6 +30,7 @@ export const facilities: Facility[] = [
     slug: 'bayside-restaurant',
     name: 'Bayside Restaurant',
     hours: '7:00 AM - 8:00 PM, daily',
+    hoursShort: '7am - 8pm',
     hoursISO: 'Mo-Su 07:00-20:00',
     tagline: 'The Flavor of Nature',
     description:
@@ -39,12 +44,14 @@ export const facilities: Facility[] = [
     ],
     photoCategory: 'restaurant',
     kind: 'dining',
-    note: 'PENDING: menu highlights and prices not supplied (Agreement S.II.4 / S.III.6). No food photography in the supplied set either.',
+    note: 'PENDING: dish names and prices not supplied (Agreement S.II.4 / S.III.6). Food photography IS available - the source folder holds 16 plated-dish photographs; /dining shows them uncaptioned until names and prices arrive.',
   },
   {
     slug: 'seabean-coffee-house',
     name: 'Seabean Coffee House',
+    shortName: 'Seabean Coffee',
     hours: '8:00 AM - 8:00 PM, daily',
+    hoursShort: '8am - 8pm',
     hoursISO: 'Mo-Su 08:00-20:00',
     description:
       'Coffee, cold drinks and a quiet corner to sit with them, from morning through to the evening.',
@@ -55,7 +62,9 @@ export const facilities: Facility[] = [
   {
     slug: 'saltwater-spa',
     name: 'The Saltwater Massage & Spa',
+    shortName: 'Saltwater Spa',
     hours: '12:00 PM - 9:00 PM, daily',
+    hoursShort: '12pm - 9pm',
     hoursISO: 'Mo-Su 12:00-21:00',
     description:
       'Unwind with a massage by the sea. Walk-ins welcome through the afternoon and evening.',
@@ -72,6 +81,7 @@ export const facilities: Facility[] = [
     slug: 'pool',
     name: 'Swimming Pool',
     hours: '7:00 AM - 10:00 PM, daily',
+    hoursShort: '7am - 10pm',
     hoursISO: 'Mo-Su 07:00-22:00',
     description:
       'Open from early morning until late, with loungers and the sea just beyond.',
@@ -82,7 +92,9 @@ export const facilities: Facility[] = [
   {
     slug: 'information',
     name: 'Information Desk',
+    shortName: 'Front Desk',
     hours: 'Open 24 hours',
+    hoursShort: '24 hours',
     hoursISO: 'Mo-Su 00:00-24:00',
     description:
       'Our front desk is staffed around the clock for check-in, directions, tours and anything else you need during your stay.',

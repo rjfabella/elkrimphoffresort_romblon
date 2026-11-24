@@ -17,7 +17,7 @@ using the material supplied in `REFERENCES/` as of 24 Nov 2026.
 | III.2 | Photos — 155 files, ~30 MP, covering rooms, restaurant, spa, pool, function halls, property | ✅ Excellent quality |
 | III.3 | Promo video (905 MB MP4) | ✅ Received — needs a hosting decision, see note 10 |
 | III.5 | Room name, capacity, size, rate, description (4 room types) | ⚠️ Partial — see note 4 |
-| III.6 | Restaurant operating hours (0700–2000H) and cuisine | ⚠️ Partial — see note 3 |
+| III.6 | Restaurant hours, cuisine, and 16 plated-dish photographs | ⚠️ Partial — see note 3 |
 | III.7 | Phone numbers, Facebook, Instagram | ⚠️ Partial — see notes 5, 6 |
 | III.8 | Resort tagline, venue descriptions, room descriptions | ⚠️ Partial — see note 7 |
 | — | Google Maps link, directions, operating hours, function hall rates, catering rate | ✅ Received |
@@ -40,11 +40,19 @@ Needed: vector (AI, SVG, EPS or PDF) or, failing that, a PNG with a transparent 
 a visible white box, and will look soft on retina screens and in social share previews.
 *If no vector exists, we can hand-trace it to SVG — budget ~half a day, quote separately.*
 
-### 3. Restaurant menu highlights *(§II.4, §III.6 — not met)*
-Scope requires a restaurant section "with menu highlights". No menu, dish list or prices were
-supplied. Needed: 8–12 signature dishes with names, short descriptions and prices (or a clean photo
-/ PDF of the menu board). Photos of the plated dishes would strengthen the section considerably —
-the 28 restaurant photos supplied are interiors and views, not food.
+### 3. Restaurant menu — dish names and prices *(§II.4, §III.6 — partially met)*
+
+**Correction to an earlier version of this list:** we previously recorded that no food photography
+had been supplied. That was wrong. The Bayside Restaurant folder contains **sixteen photographs of
+plated dishes** — grilled chicken platters, steaks, wood-fired pizza and fish — plus a drinks tray.
+They are now the lead imagery on the Dining page.
+
+What is still missing is the **words**: scope requires "menu highlights", and we have the pictures
+but no names or prices to caption them with. Needed: the names of the 8–12 dishes shown, a short
+description for each, and current prices (or a clean photo of the menu board we can transcribe).
+
+Until those arrive the Dining page shows the dishes uncaptioned, under an honest line asking guests
+to message the restaurant for today's prices. Adding the captions afterwards is a small change.
 
 ### 4. Room bed configuration and inclusions *(§II.3, §III.5 — not met)*
 Scope requires "bed configuration, capacity, inclusions" per room type. Supplied data has capacity,
@@ -125,7 +133,8 @@ the homepage background. Please confirm:
 >    elkrim**p**hoffresort.com so it matches your listings?
 > 2. **The logo** in vector (AI/SVG/EPS/PDF) or a transparent PNG — the file sent is small with a
 >    white background and can't be used on the header or over photos.
-> 3. **Restaurant menu highlights** — 8–12 dishes with prices, and food photos if you have them.
+> 3. **The names and prices of the dishes** — your food photos are great and they are already on
+>    the site, but I need the dish names and current prices to label them.
 > 4. **Per room:** bed configuration, what's included, whether the rate is per night and whether
 >    breakfast is included. (Also please double-check the Family Suite — it shows 20 sqm for 6 pax
 >    at ₱2,200, smaller than the Double Room at the same price.)

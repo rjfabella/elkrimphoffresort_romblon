@@ -32,22 +32,93 @@ const MAX_EDGE = 2200;
 const QUALITY = 80;
 
 /**
- * Source folder -> output category, with a cap on how many photos to carry
- * through. Caps keep the repo lean; the strongest images sort first by name.
+ * Source folder -> output category.
+ *
+ * `pick` is an ORDERED list of the number in each source filename
+ * ("Restaurant 13.jpg" -> 13). Order is the curation order: the first entry
+ * becomes the category hero used by cards and page heroes, so it must be the
+ * strongest image, and the rest follow in gallery order.
+ *
+ * These are chosen by eye, not by filename. An earlier pass took "first N by
+ * name" and that was a mistake: the client numbers photos in shooting order,
+ * so for Bayside Restaurant it kept twelve arrival-and-greeting snapshots and
+ * dropped all sixteen plated-food photographs, which are the entire reason a
+ * restaurant page exists. Same story for the Family Suite, where the loft
+ * interiors that prove the two-floor layout sort after the exteriors.
+ *
+ * `cap` is only the fallback for a category with no explicit picks.
  */
 const CATEGORIES = [
-  { from: 'Standard room',                     to: 'standard-room',      cap: 8 },
-  { from: 'Double Room',                       to: 'double-room',        cap: 8 },
-  { from: 'Family Suite',                      to: 'family-suite',       cap: 8 },
-  { from: 'Deluxe Double Room',                to: 'deluxe-double-room', cap: 8 },
-  { from: 'Bayside Restaurant',                to: 'restaurant',         cap: 12 },
-  { from: 'The Saltwater Massage & Spa',       to: 'spa',                cap: 8 },
-  { from: 'Pool',                              to: 'pool',               cap: 6 },
-  { from: 'Casa Amihan',                       to: 'casa-amihan',        cap: 6 },
-  { from: 'Isla Bonita',                       to: 'isla-bonita',        cap: 6 },
-  { from: 'La Perla',                          to: 'la-perla',           cap: 8 },
-  { from: 'property',                          to: 'property',           cap: 11 },
-  { from: 'El Krimphoff Resort_s Information', to: 'information',        cap: 6 },
+  {
+    from: 'Standard room',
+    to: 'standard-room',
+    pick: [5, 7, 8, 4, 1, 2, 3, 6],
+  },
+  {
+    from: 'Double Room',
+    to: 'double-room',
+    pick: [7, 8, 6, 5, 1, 2, 3, 4],
+  },
+  {
+    from: 'Family Suite',
+    to: 'family-suite',
+    // 2 = the A-frame cottages, the most distinctive thing about this room
+    // type. 13/15/16 are the loft, sitting area and dining table upstairs.
+    pick: [2, 13, 15, 16, 8, 19, 1, 14],
+  },
+  {
+    from: 'Deluxe Double Room',
+    to: 'deluxe-double-room',
+    pick: [1, 10, 8, 3, 11, 2, 12, 15],
+  },
+  {
+    from: 'Bayside Restaurant',
+    to: 'restaurant',
+    // Food first. 13/17/14/12/20/23/24/28 are plated dishes, 10 is the drinks
+    // tray, 25-27 the evening dining room, 2 the entrance.
+    pick: [13, 17, 14, 12, 20, 23, 24, 28, 19, 22, 10, 25, 26, 27, 2],
+  },
+  {
+    from: 'The Saltwater Massage & Spa',
+    to: 'spa',
+    // 8 = the made-up massage bed, which reads as "spa" instantly.
+    pick: [8, 7, 2, 3, 6, 5, 1, 4],
+  },
+  {
+    from: 'Pool',
+    to: 'pool',
+    pick: [2, 5, 3, 4],
+  },
+  {
+    from: 'Casa Amihan',
+    to: 'casa-amihan',
+    pick: [1, 2, 8, 3, 4, 6],
+  },
+  {
+    from: 'Isla Bonita',
+    to: 'isla-bonita',
+    pick: [1, 2, 3, 5, 4, 6],
+  },
+  {
+    from: 'La Perla',
+    to: 'la-perla',
+    // 7 = the candlelit table set for two, which is what this venue is for.
+    pick: [7, 1, 6, 5, 2, 3, 4, 8],
+  },
+  {
+    from: 'property',
+    to: 'property',
+    // 2 = the jetty over the turquoise shallows, the best single frame in the
+    // whole set. 9 = the heart sculpture framing the sea. 10 = the garden and
+    // gazebo, which stands in for El Jardin until that venue is shot.
+    pick: [2, 9, 10, 11, 1, 3, 8, 7, 4, 5, 6],
+  },
+  {
+    from: 'El Krimphoff Resort_s Information',
+    to: 'information',
+    // 1 = the resort signage.
+    pick: [1, 2, 4, 5, 3, 6],
+  },
 ];
 
 /** logo.jpeg is handled by prepare-logo, not as gallery content. */
@@ -64,7 +135,13 @@ const slugify = (s) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-async function processCategory({ from, to, cap }) {
+/** "Restaurant 13.jpg" -> 13. Returns null when there is no trailing number. */
+const fileNumber = (name) => {
+  const m = name.replace(/\.[^.]+$/, '').match(/(\d+)\s*$/);
+  return m ? Number(m[1]) : null;
+};
+
+async function processCategory({ from, to, cap, pick }) {
   const srcDir = path.join(SRC, from);
   if (!existsSync(srcDir)) {
     console.warn(`  ! missing source folder: ${from}`);
@@ -74,10 +151,26 @@ async function processCategory({ from, to, cap }) {
   const outDir = path.join(OUT, to);
   await mkdir(outDir, { recursive: true });
 
-  const files = (await readdir(srcDir))
-    .filter((f) => /\.(jpe?g|png)$/i.test(f) && !EXCLUDE.has(f))
-    .sort(naturalSort)
-    .slice(0, cap);
+  const available = (await readdir(srcDir)).filter(
+    (f) => /\.(jpe?g|png)$/i.test(f) && !EXCLUDE.has(f),
+  );
+
+  let files;
+  if (pick?.length) {
+    const byNumber = new Map();
+    for (const f of available) {
+      const n = fileNumber(f);
+      if (n !== null && !byNumber.has(n)) byNumber.set(n, f);
+    }
+    files = [];
+    for (const n of pick) {
+      const f = byNumber.get(n);
+      if (f) files.push(f);
+      else console.warn(`  ! ${to}: no source photo numbered ${n}`);
+    }
+  } else {
+    files = available.sort(naturalSort).slice(0, cap);
+  }
 
   let bytesIn = 0;
   let bytesOut = 0;
