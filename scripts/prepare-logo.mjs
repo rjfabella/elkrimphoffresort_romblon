@@ -1,125 +1,189 @@
 /**
  * prepare-logo.mjs
  *
- * The supplied logo is a 618x468 JPEG on a solid white background - not the
- * vector or transparent PNG the agreement asks for (S.III.1). Until the client
- * sends artwork, this script does what it honestly can:
+ * The single brand-asset pipeline. Everything is built from the client's
+ * Logo_NoText.png (1442x1091, supplied 26 Nov 2026): the mark without the
+ * wordmark.
  *
- *   - keys out the near-white background to produce a transparent PNG
- *   - trims the surrounding dead space
- *   - emits favicons and the Apple touch icon
+ * WHY THE TEXTLESS FILE AND NOT logo.jpeg
+ * ---------------------------------------
+ * The original logo.jpeg is 618x468 and sets "EL KRIMPHOFF" in orange serif
+ * ACROSS the badge, overlapping the wave and the island, with the word running
+ * past the circle on both sides. It is not a lockup so much as type dropped on
+ * top of artwork, and at favicon sizes it is a grey smear - a wordmark
+ * rendered at 16 px cannot be legible, by definition.
  *
- * The result is usable at small sizes (favicon, footer mark) but will look soft
- * anywhere large. The header uses a typographic lockup instead. Replace this
- * the moment proper artwork arrives.
+ * Every surface that used it also sets the resort's name in type right next to
+ * it (header, footer) or prints it in the sheet footer (price sheets), so the
+ * mark alone is both cleaner and more correct. The share cards are the one
+ * place nothing else carries the name, and prepare-og.mjs handles that by
+ * typesetting the wordmark beside the mark instead.
+ *
+ * Outputs:
+ *   src/assets/brand/logo-mark.png   header and footer (900 px)
+ *   src/assets/brand/logo-sheet.png  price sheets, embedded as base64 (260 px)
+ *   public/brand/logo-sheet.png      price sheets, referenced by URL (260 px)
+ *   public/favicon-{16,32,48,192,512}x*.png
+ *   public/apple-touch-icon.png
+ *   public/favicon.ico               a real multi-size ICO, see writeIco()
+ *
+ * Background removal lives in scripts/lib/key-logo.mjs - read the header there
+ * before changing any of it.
  *
  * Run: npm run media:logo
  */
 
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { keyOutBackground } from './lib/key-logo.mjs';
 
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const SRC = path.join(
   ROOT,
   'REFERENCES',
   'EL KRIMPHOFF RESORT - PHOTOS',
-  'El Krimphoff Resort_s Information',
-  'logo.jpeg',
+  'Logo_NoText.png',
 );
 const PUBLIC = path.join(ROOT, 'public');
 const ASSETS = path.join(ROOT, 'src', 'assets', 'brand');
 
-/** Pixels at or above this on all channels are treated as background. */
-const WHITE_CUTOFF = 238;
+/** Header shows it ~48 px tall, so 900 covers 3x and then some. */
+const MARK_W = 900;
+/** Price sheets draw it ~130 px wide; 260 covers 2x and keeps the base64 small. */
+const SHEET_W = 260;
 
-async function keyOutWhite(file) {
-  const img = sharp(file).ensureAlpha();
-  const { width, height } = await img.metadata();
-  const { data } = await img.raw().toBuffer({ resolveWithObject: true });
+/**
+ * sharp cannot encode ICO - given a .ico path it writes a PNG and says
+ * nothing, which is how the old favicon.ico came to be a PNG wearing the
+ * wrong extension. Browsers sniff the bytes so it worked, but anything that
+ * trusts the extension (Windows shortcuts, some feed readers, older
+ * crawlers) sees a corrupt icon.
+ *
+ * A real ICO is a tiny container: a 6-byte header, one 16-byte directory
+ * entry per image, then the images. PNG-encoded entries have been valid since
+ * Windows Vista and keep the alpha channel, so each size goes in as a PNG.
+ */
+function buildIco(images) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0); // reserved
+  header.writeUInt16LE(1, 2); // 1 = icon
+  header.writeUInt16LE(images.length, 4);
 
-  // Straight alpha key. The logo artwork is flat vector-style colour on white,
-  // so a hard cutoff is clean enough; a soft ramp avoids jagged edges.
-  for (let i = 0; i < data.length; i += 4) {
-    const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
-    const luma = Math.min(r, g, b);
-    if (luma >= WHITE_CUTOFF) {
-      data[i + 3] = 0;
-    } else if (luma > WHITE_CUTOFF - 24) {
-      data[i + 3] = Math.round(((WHITE_CUTOFF - luma) / 24) * 255);
-    }
+  const entries = [];
+  let offset = 6 + images.length * 16;
+  for (const { size, data } of images) {
+    const e = Buffer.alloc(16);
+    e.writeUInt8(size >= 256 ? 0 : size, 0); // 0 means 256
+    e.writeUInt8(size >= 256 ? 0 : size, 1);
+    e.writeUInt8(0, 2); // palette size, 0 for truecolour
+    e.writeUInt8(0, 3); // reserved
+    e.writeUInt16LE(1, 4); // colour planes
+    e.writeUInt16LE(32, 6); // bits per pixel
+    e.writeUInt32LE(data.length, 8);
+    e.writeUInt32LE(offset, 12);
+    entries.push(e);
+    offset += data.length;
   }
 
-  return sharp(data, { raw: { width, height, channels: 4 } })
-    .png()
-    .toBuffer();
+  return Buffer.concat([header, ...entries, ...images.map((i) => i.data)]);
 }
 
 async function main() {
   if (!existsSync(SRC)) {
-    console.error(`\nLogo not found at:\n  ${SRC}\n`);
+    console.error(`\nBrand mark not found at:\n  ${SRC}\n`);
     console.error('REFERENCES/ is gitignored - this only runs where the');
     console.error('client material is present. Skipping.\n');
     process.exit(1);
   }
 
   await mkdir(PUBLIC, { recursive: true });
+  await mkdir(path.join(PUBLIC, 'brand'), { recursive: true });
   await mkdir(ASSETS, { recursive: true });
 
-  const keyed = await keyOutWhite(SRC);
-  const trimmed = await sharp(keyed).trim({ threshold: 1 }).png().toBuffer();
+  const keyed = await keyOutBackground(SRC);
+  console.log(
+    `\n  source ${keyed.width}x${keyed.height}, background cleared ${keyed.clearedPct}%`,
+  );
 
-  // Full transparent mark, upscaled modestly with a good kernel.
+  const trimmed = await sharp(keyed.buffer).trim({ threshold: 1 }).toBuffer();
+  const tm = await sharp(trimmed).metadata();
+  console.log(`  trimmed to ${tm.width}x${tm.height}\n`);
+
+  // --- the mark itself -----------------------------------------------------
   await sharp(trimmed)
-    .resize({ width: 1236, kernel: 'lanczos3', withoutEnlargement: false })
+    .resize({ width: MARK_W, kernel: 'lanczos3', withoutEnlargement: true })
     .png({ compressionLevel: 9 })
-    .toFile(path.join(ASSETS, 'logo.png'));
+    .toFile(path.join(ASSETS, 'logo-mark.png'));
+  console.log('  src/assets/brand/logo-mark.png');
 
-  // Small copy for embedding as base64 inside the generated price sheets.
-  // The full logo.png is ~1 MB, which would dwarf the SVG it sits in.
-  await sharp(trimmed)
-    .resize({ width: 260, kernel: 'lanczos3' })
-    .png({ compressionLevel: 9, palette: true, quality: 90 })
-    .toFile(path.join(ASSETS, 'logo-sheet.png'));
-  console.log('  src/assets/brand/logo-sheet.png');
+  // --- price sheets --------------------------------------------------------
+  // Two copies of the same image: the downloadable sheet embeds it as base64
+  // so the file stands alone, the inlined sheet references the public copy by
+  // URL so each page view does not carry ~18 KB of base64.
+  for (const target of [
+    path.join(ASSETS, 'logo-sheet.png'),
+    path.join(PUBLIC, 'brand', 'logo-sheet.png'),
+  ]) {
+    await sharp(trimmed)
+      .resize({ width: SHEET_W, kernel: 'lanczos3' })
+      .png({ compressionLevel: 9 })
+      .toFile(target);
+    console.log(`  ${path.relative(ROOT, target).replace(/\\/g, '/')}`);
+  }
 
-  // Same file under public/, so the inlined price sheets can reference it by
-  // URL instead of carrying ~18 KB of base64 on every page view. The
-  // downloadable sheets still embed it, so they stand alone.
-  await mkdir(path.join(PUBLIC, 'brand'), { recursive: true });
-  await sharp(trimmed)
-    .resize({ width: 260, kernel: 'lanczos3' })
-    .png({ compressionLevel: 9, palette: true, quality: 90 })
-    .toFile(path.join(PUBLIC, 'brand', 'logo-sheet.png'));
-  console.log('  public/brand/logo-sheet.png');
-
-  // Square, padded icon for favicons and social avatars.
+  // --- icons ---------------------------------------------------------------
+  // Padded to a square with breathing room, because every platform that shows
+  // a favicon or touch icon crops or rounds it to some degree.
   const square = await sharp(trimmed)
-    .resize({ width: 448, height: 448, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .extend({ top: 32, bottom: 32, left: 32, right: 32, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .resize({
+      width: 448,
+      height: 448,
+      fit: 'contain',
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+    .extend({
+      top: 32,
+      bottom: 32,
+      left: 32,
+      right: 32,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
     .png()
     .toBuffer();
 
-  for (const size of [16, 32, 48, 180, 192, 512]) {
-    const name =
-      size === 180 ? 'apple-touch-icon.png' : `favicon-${size}x${size}.png`;
+  for (const size of [16, 32, 48, 192, 512]) {
     await sharp(square)
-      .resize(size, size)
-      // Apple touch icons must not be transparent - iOS renders them black.
-      .flatten(size === 180 ? { background: '#FDFBF7' } : false)
+      .resize(size, size, { kernel: 'lanczos3' })
       .png({ compressionLevel: 9 })
-      .toFile(path.join(PUBLIC, name));
-    console.log(`  public/${name}`);
+      .toFile(path.join(PUBLIC, `favicon-${size}x${size}.png`));
+    console.log(`  public/favicon-${size}x${size}.png`);
   }
 
-  await sharp(square).resize(32, 32).toFile(path.join(PUBLIC, 'favicon.ico'));
-  console.log('  public/favicon.ico');
-  console.log('  src/assets/brand/logo.png\n');
-  console.log('NOTE: derived from a 618x468 JPEG. Replace once the client');
-  console.log('supplies vector artwork (Agreement S.III.1).\n');
+  // iOS composites the touch icon onto an opaque tile and renders any
+  // transparency as black, so this one is flattened onto the site's sand.
+  await sharp(square)
+    .resize(180, 180, { kernel: 'lanczos3' })
+    .flatten({ background: '#FDFBF7' })
+    .png({ compressionLevel: 9 })
+    .toFile(path.join(PUBLIC, 'apple-touch-icon.png'));
+  console.log('  public/apple-touch-icon.png');
+
+  const icoSizes = [16, 32, 48];
+  const icoImages = [];
+  for (const size of icoSizes) {
+    icoImages.push({
+      size,
+      data: await sharp(square)
+        .resize(size, size, { kernel: 'lanczos3' })
+        .png({ compressionLevel: 9 })
+        .toBuffer(),
+    });
+  }
+  await writeFile(path.join(PUBLIC, 'favicon.ico'), buildIco(icoImages));
+  console.log(`  public/favicon.ico            (real ICO, ${icoSizes.join('/')} px)\n`);
 }
 
 main().catch((err) => {

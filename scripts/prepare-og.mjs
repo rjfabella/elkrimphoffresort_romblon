@@ -9,9 +9,30 @@
  * sends the Dining page, or the right room when someone sends a room page,
  * does far more than the same logo card every time.
  *
- * Composites: resort photo -> darkening gradient -> logo lockup.
- * No text is drawn with sharp: SVG text rendering depends on system fonts and
- * would differ between this machine and CI. The logo carries the wordmark.
+ * Composites: resort photo -> darkening gradient -> brand lockup.
+ *
+ * THE LOCKUP IS BUILT HERE, NOT TAKEN FROM A FILE
+ * -----------------------------------------------
+ * It used to composite the client's logo.jpeg, which has "EL KRIMPHOFF" set
+ * across the badge. That file is 618x468, the type overlaps the artwork, and
+ * upscaled to 300 px on a share card it was visibly soft.
+ *
+ * Now the mark and the wordmark are separate: the high-resolution textless
+ * mark from prepare-logo.mjs, with the name typeset beside it in the same
+ * arrangement as the site header. Share cards are the one surface where
+ * nothing else carries the resort's name - a card can be saved and reposted
+ * with no title attached - so unlike the header and footer it does need a
+ * wordmark of its own.
+ *
+ * The earlier version of this file refused to draw text with sharp, on the
+ * grounds that font resolution varies between machines. That is true, but
+ * these JPEGs are generated here and committed, never rebuilt in CI, so the
+ * rendering happens exactly once on a machine whose fonts are known. Fraunces
+ * and Lexend are webfonts and are not installed system-wide, so the lockup
+ * asks for Georgia and Segoe UI - close in feel to the site's faces, present
+ * on this machine, and only ever seen on their own rather than beside the
+ * real thing. If the client wants the exact brand faces, the lockup needs
+ * rendering through a browser instead.
  *
  * Run: npm run media:og
  */
@@ -24,7 +45,7 @@ import sharp from 'sharp';
 
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PHOTOS = path.join(ROOT, 'src', 'assets', 'photos');
-const LOGO = path.join(ROOT, 'src', 'assets', 'brand', 'logo.png');
+const MARK = path.join(ROOT, 'src', 'assets', 'brand', 'logo-mark.png');
 const OUT = path.join(ROOT, 'public');
 
 const W = 1200;
@@ -68,9 +89,43 @@ const gradient = Buffer.from(`
   <rect width="${W}" height="${H}" fill="url(#scrim)"/>
 </svg>`);
 
-/** Logo size and inset, bottom-left. */
-const LOGO_W = 300;
+/** Lockup geometry and inset, bottom-left. */
+const MARK_H = 104;
+const GAP = 22;
 const INSET = 56;
+
+/**
+ * Mark plus wordmark as a single RGBA layer, so the shadow below can be taken
+ * from the alpha of the whole lockup rather than the mark alone - the thin
+ * strokes of the type need lifting off a bright photo just as much.
+ */
+async function buildLockup() {
+  const meta = await sharp(MARK).metadata();
+  const markW = Math.round(MARK_H * ((meta.width ?? 1) / (meta.height ?? 1)));
+  const mark = await sharp(MARK)
+    .resize({ height: MARK_H, kernel: 'lanczos3' })
+    .png()
+    .toBuffer();
+
+  const textX = markW + GAP;
+  // Deliberately far wider than the text needs. Text that overflows an SVG's
+  // viewport is CLIPPED, not expanded, and guessing the advance width of a
+  // font this code cannot measure cost a card reading "El Krimphof". The
+  // trim() below removes whatever transparent tail is left over.
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${textX + 900}" height="${MARK_H}">
+  <image href="data:image/png;base64,${mark.toString('base64')}" x="0" y="0" width="${markW}" height="${MARK_H}"/>
+  <text x="${textX}" y="${Math.round(MARK_H * 0.58)}"
+        font-family="Georgia, 'Times New Roman', serif" font-size="52" font-weight="700"
+        fill="#FFFFFF">El Krimphoff</text>
+  <text x="${textX + 3}" y="${Math.round(MARK_H * 0.88)}"
+        font-family="'Segoe UI', Arial, sans-serif" font-size="19" letter-spacing="5.4"
+        fill="#E8DCC8">RESORT &#183; ROMBLON</text>
+</svg>`;
+
+  // Trim the transparent tail left by guessing the text width, so the lockup
+  // sits at a predictable distance from the card's left edge.
+  return sharp(Buffer.from(svg)).png().trim({ threshold: 1 }).toBuffer();
+}
 
 /** Curated photos sort by their numeric prefix, so index = curation order. */
 async function photoAt(category, index) {
@@ -91,22 +146,23 @@ async function main() {
 
   await mkdir(OUT, { recursive: true });
 
-  const logo = await sharp(LOGO).resize({ width: LOGO_W }).toBuffer();
+  const logo = await buildLockup();
   const meta = await sharp(logo).metadata();
+  const logoW = meta.width ?? 0;
   const logoH = meta.height ?? 0;
 
   /*
-   * A soft shadow under the logo. The scrim alone is not enough: these photos
-   * range from a dark evening pavilion to a white dinner plate in full light,
-   * and on the bright ones the thin "EL" strokes disappeared. Taking the
-   * logo's own alpha as a mask over black and blurring it gives a silhouette
-   * that lifts the mark off any background.
+   * A soft shadow under the lockup. The scrim alone is not enough: these
+   * photos range from a dark evening pavilion to a white dinner plate in full
+   * light, and on the bright ones the thin strokes disappeared. Taking the
+   * lockup's own alpha as a mask over black and blurring it gives a
+   * silhouette that lifts it off any background.
    */
   const logoShadow = await sharp({
-    create: { width: meta.width ?? LOGO_W, height: logoH, channels: 3, background: '#000000' },
+    create: { width: logoW, height: logoH, channels: 3, background: '#000000' },
   })
     .joinChannel(await sharp(logo).extractChannel('alpha').raw().toBuffer(), {
-      raw: { width: meta.width ?? LOGO_W, height: logoH, channels: 1 },
+      raw: { width: logoW, height: logoH, channels: 1 },
     })
     .blur(9)
     .png()
