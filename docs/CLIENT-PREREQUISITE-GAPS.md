@@ -17,7 +17,7 @@ using the material supplied in `REFERENCES/` as of 24 Nov 2026.
 | III.2 | Photos — 155 files, ~30 MP, covering rooms, restaurant, spa, pool, function halls, property | ✅ Excellent quality |
 | III.3 | Promo video (905 MB MP4) | ✅ Received — needs a hosting decision, see note 10 |
 | III.5 | Room name, capacity, size, rate, description (4 room types) | ⚠️ Partial — see note 4 |
-| III.6 | Restaurant hours, cuisine, and 16 plated-dish photographs | ⚠️ Partial — see note 3 |
+| III.6 | Restaurant hours, cuisine, 16 dish photographs, and the full menu with prices | ✅ Complete |
 | III.7 | Phone numbers, Facebook, Instagram | ⚠️ Partial — see notes 5, 6 |
 | III.8 | Resort tagline, venue descriptions, room descriptions | ⚠️ Partial — see note 7 |
 | — | Google Maps link, directions, operating hours, function hall rates, catering rate | ✅ Received |
@@ -40,19 +40,22 @@ Needed: vector (AI, SVG, EPS or PDF) or, failing that, a PNG with a transparent 
 a visible white box, and will look soft on retina screens and in social share previews.
 *If no vector exists, we can hand-trace it to SVG — budget ~half a day, quote separately.*
 
-### 3. Restaurant menu — dish names and prices *(§II.4, §III.6 — partially met)*
+### 3. ~~Restaurant menu~~ ✅ RESOLVED 26 Nov
 
-**Correction to an earlier version of this list:** we previously recorded that no food photography
-had been supplied. That was wrong. The Bayside Restaurant folder contains **sixteen photographs of
-plated dishes** — grilled chicken platters, steaks, wood-fired pizza and fish — plus a drinks tray.
-They are now the lead imagery on the Dining page.
+The client supplied ten menu sheets and two spa sheets in `REFERENCES/PRICING/`. All of it is
+transcribed into `src/data/menu.ts` and `src/data/spa.ts`, and both pages now render a generated
+price sheet that visitors can read on the page or download. **Agreement §II.4 is met.**
 
-What is still missing is the **words**: scope requires "menu highlights", and we have the pictures
-but no names or prices to caption them with. Needed: the names of the 8–12 dishes shown, a short
-description for each, and current prices (or a clean photo of the menu board we can transcribe).
+Three things to confirm, none of them blocking:
 
-Until those arrive the Dining page shows the dishes uncaptioned, under an honest line asking guests
-to message the restaurant for today's prices. Adding the captions afterwards is a small change.
+1. **The pizza sheet lists "Beef BBQ Pizza — 495" twice.** One of the two was presumably meant to
+   be a different pizza. It appears once on the site. Which should the second one be?
+2. **Spelling corrected in three places**, prices untouched: "Chicken Ceasar Salad" → Caesar,
+   "Beef Brocolli" → Broccoli (the Mains sheet already spells it correctly), and "Chopseuy" →
+   Chopsuey, which the sheets spell both ways. Say the word if any of these should stay as printed.
+3. **The spa sheets give the address as "Sitio Babangtan, Brgy. Lonos, Romblon"**, which contradicts
+   the Barangay Sawang confirmed for the website — see note 9. Worth reconciling before the spa
+   reprints its collateral.
 
 ### 4. Room bed configuration and inclusions *(§II.3, §III.5 — not met)*
 Scope requires "bed configuration, capacity, inclusions" per room type. Supplied data has capacity,
@@ -133,8 +136,10 @@ the homepage background. Please confirm:
 >    elkrim**p**hoffresort.com so it matches your listings?
 > 2. **The logo** in vector (AI/SVG/EPS/PDF) or a transparent PNG — the file sent is small with a
 >    white background and can't be used on the header or over photos.
-> 3. **The names and prices of the dishes** — your food photos are great and they are already on
->    the site, but I need the dish names and current prices to label them.
+> 3. ~~The names and prices of the dishes~~ — **received, thank you.** The full menu and the spa
+>    price list are both on the site now. Two small things: the pizza sheet lists "Beef BBQ Pizza"
+>    twice at ₱495 — what should the second one be? And the spa sheets give the address as Brgy.
+>    Lonos while we are using Brgy. Sawang (see item 8).
 > 4. **Per room:** bed configuration, what's included, whether the rate is per night and whether
 >    breakfast is included. (Also please double-check the Family Suite — it shows 20 sqm for 6 pax
 >    at ₱2,200, smaller than the Double Room at the same price.)

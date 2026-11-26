@@ -4,10 +4,13 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Section from '../components/Section.astro';
 import PhotoGrid from '../components/PhotoGrid.astro';
+import PriceSheet from '../components/PriceSheet.astro';
 import Schema from '../components/Schema.astro';
 import { amenityFacilities } from '../data/facilities';
 import { site } from '../data/site';
 import { getPhotos, pick } from '../lib/photos';
+import { spaSheet } from '../lib/sheets';
+import { url } from '../lib/link';
 
 const hero = pick('pool', 1);
 const propertyPhotos = getPhotos('property');
@@ -110,6 +113,24 @@ const nearby = [
         })
       }
     </div>
+  </Section>
+
+  <!-- SPA PRICE LIST --------------------------------------------------------
+       Generated from src/data/spa.ts and inlined, so every treatment and
+       price is real text in the page. The same markup is served from the
+       .svg route for download and printing. -->
+  <Section
+    id="spa-prices"
+    eyebrow="The Saltwater Massage & Spa"
+    title="Treatments and prices"
+    lead="Body massages, foot and scalp treatments, and ten package combinations. Walk in or ask the front desk to book you a slot."
+  >
+    <PriceSheet
+      svg={spaSheet('narrow', url('/brand/logo-sheet.png'))}
+      href="/menu/saltwater-spa-price-list.svg"
+      filename="El-Krimphoff-Saltwater-Spa-Price-List.svg"
+      label="Download the price list"
+    />
   </Section>
 
   <!-- NEARBY --------------------------------------------------------------- -->

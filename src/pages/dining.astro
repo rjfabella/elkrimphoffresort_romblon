@@ -4,11 +4,13 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Section from '../components/Section.astro';
 import PhotoGrid from '../components/PhotoGrid.astro';
+import PriceSheet from '../components/PriceSheet.astro';
 import Schema from '../components/Schema.astro';
 import { diningFacilities } from '../data/facilities';
 import { catering } from '../data/venues';
 import { getPhotos } from '../lib/photos';
 import { peso } from '../lib/format';
+import { restaurantSheet } from '../lib/sheets';
 
 const bayside = diningFacilities.find((f) => f.slug === 'bayside-restaurant')!;
 const seabean = diningFacilities.find((f) => f.slug === 'seabean-coffee-house')!;
@@ -132,16 +134,12 @@ import { url } from '../lib/link';
     </div>
   </Section>
 
-  <!-- FROM THE KITCHEN ------------------------------------------------------
-       The client has not supplied dish names or prices yet (Agreement S.II.4 /
-       S.III.6), but they did supply photographs of the food. Showing the plates
-       without captioning them is honest and still sells the kitchen; captions
-       and prices drop straight into this grid when they arrive. -->
+  <!-- FROM THE KITCHEN ----------------------------------------------------- -->
   <Section
     tight
     eyebrow="From the kitchen"
     title="Grilled, wood-fired and fresh off the boat"
-    lead="Filipino plates, hand-stretched pizza and steaks off the grill. The menu shifts with the catch, so ask us what is good today."
+    lead="Filipino plates, hand-stretched pizza and steaks off the grill, from all-day breakfast through to dessert."
   >
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {
@@ -169,8 +167,8 @@ import { url } from '../lib/link';
       class="mt-8 flex flex-col items-start gap-4 rounded-card bg-sand-100 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7"
     >
       <p class="max-w-md text-sm leading-relaxed text-ink-700">
-        For today&rsquo;s dishes and prices, message Bayside Restaurant &mdash; or just
-        walk in. The kitchen is open from seven in the morning until eight at night.
+        The full menu is below. To reserve a table or order ahead, message Bayside
+        Restaurant &mdash; or just walk in, the kitchen opens at seven.
       </p>
       <div class="flex shrink-0 flex-wrap gap-3">
         <a
@@ -189,6 +187,25 @@ import { url } from '../lib/link';
         </a>
       </div>
     </div>
+  </Section>
+
+  <!-- THE MENU --------------------------------------------------------------
+       Generated from src/data/menu.ts and inlined, so every dish and price is
+       real text in the page rather than a picture of a menu. The same markup
+       is served from the .svg route for download and printing. -->
+  <Section
+    tone="white"
+    id="menu"
+    eyebrow="The menu"
+    title="Everything we serve, and what it costs"
+    lead="Transcribed from the kitchen's own sheets. Save or print a copy to bring with you."
+  >
+    <PriceSheet
+      svg={restaurantSheet('narrow', url('/brand/logo-sheet.png'))}
+      href="/menu/bayside-restaurant-menu.svg"
+      filename="El-Krimphoff-Bayside-Restaurant-Menu.svg"
+      label="Download the menu"
+    />
   </Section>
 
   <!-- SEABEAN COFFEE HOUSE -------------------------------------------------- -->

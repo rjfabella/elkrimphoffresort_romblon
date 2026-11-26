@@ -44,7 +44,7 @@ export const facilities: Facility[] = [
     ],
     photoCategory: 'restaurant',
     kind: 'dining',
-    note: 'PENDING: dish names and prices not supplied (Agreement S.II.4 / S.III.6). Food photography IS available - the source folder holds 16 plated-dish photographs; /dining shows them uncaptioned until names and prices arrive.',
+    note: 'RESOLVED 26 Nov 2026: full menu and prices supplied and transcribed into src/data/menu.ts; /dining renders them as a generated price sheet. Agreement S.II.4 / S.III.6 are met.',
   },
   {
     slug: 'seabean-coffee-house',
@@ -75,7 +75,7 @@ export const facilities: Facility[] = [
     ],
     photoCategory: 'spa',
     kind: 'wellness',
-    note: 'PENDING: treatment list and prices not supplied.',
+    note: 'RESOLVED 26 Nov 2026: treatment list, durations, prices and ten packages supplied and transcribed into src/data/spa.ts; /amenities renders them as a generated price sheet.',
   },
   {
     slug: 'pool',

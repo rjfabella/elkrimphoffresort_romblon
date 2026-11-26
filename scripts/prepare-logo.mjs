@@ -78,6 +78,24 @@ async function main() {
     .png({ compressionLevel: 9 })
     .toFile(path.join(ASSETS, 'logo.png'));
 
+  // Small copy for embedding as base64 inside the generated price sheets.
+  // The full logo.png is ~1 MB, which would dwarf the SVG it sits in.
+  await sharp(trimmed)
+    .resize({ width: 260, kernel: 'lanczos3' })
+    .png({ compressionLevel: 9, palette: true, quality: 90 })
+    .toFile(path.join(ASSETS, 'logo-sheet.png'));
+  console.log('  src/assets/brand/logo-sheet.png');
+
+  // Same file under public/, so the inlined price sheets can reference it by
+  // URL instead of carrying ~18 KB of base64 on every page view. The
+  // downloadable sheets still embed it, so they stand alone.
+  await mkdir(path.join(PUBLIC, 'brand'), { recursive: true });
+  await sharp(trimmed)
+    .resize({ width: 260, kernel: 'lanczos3' })
+    .png({ compressionLevel: 9, palette: true, quality: 90 })
+    .toFile(path.join(PUBLIC, 'brand', 'logo-sheet.png'));
+  console.log('  public/brand/logo-sheet.png');
+
   // Square, padded icon for favicons and social avatars.
   const square = await sharp(trimmed)
     .resize({ width: 448, height: 448, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
