@@ -6,9 +6,12 @@ import tailwindcss from '@tailwindcss/vite';
 /**
  * Production runs on the custom domain at the site root.
  * The pre-go-live preview runs on github.io under the repo path, so the GitHub
- * Actions preview job sets BASE_PATH (and PREVIEW=1 to force noindex).
- * Agreement §V.1: the site stays on a private preview link until the balance
- * and the domain are paid.
+ * Actions workflow sets BASE_PATH to the repo name.
+ *
+ * Nothing sets a preview flag: Base.astro and robots.txt.ts both decide from
+ * Astro.site's hostname, so anything served from github.io is noindexed and
+ * disallowed automatically. Agreement §V.1 keeps the site on an unlisted
+ * preview link until the balance and the domain are paid.
  */
 const SITE = process.env.SITE_URL ?? 'https://elkrimphoffresort.com';
 const BASE = process.env.BASE_PATH ?? '/';

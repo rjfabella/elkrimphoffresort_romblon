@@ -18,6 +18,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MobileActionBar from '../components/MobileActionBar.astro';
 import { site } from '../data/site';
+import { url } from '../lib/link';
 
 interface Props {
   title: string;
@@ -40,7 +41,12 @@ const {
 
 const pageTitle = bareTitle ? title : `${title} | ${site.name}`;
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', Astro.site);
-const ogImage = new URL(image ?? '/og-default.jpg', Astro.site);
+/*
+ * Resolved through url() first. Astro.site is the bare origin, so resolving a
+ * root-absolute path straight against it drops the base and the preview's
+ * share cards 404 - which is exactly when share cards get passed around.
+ */
+const ogImage = new URL(url(image ?? '/og-default.jpg'), Astro.site);
 
 /**
  * Agreement S.V.1: until the balance and domain are paid the site lives on a
@@ -49,7 +55,6 @@ const ogImage = new URL(image ?? '/og-default.jpg', Astro.site);
  */
 const isPreview = Astro.site?.hostname.endsWith('github.io') ?? false;
 const blockIndexing = noindex || isPreview;
-import { url } from '../lib/link';
 ---
 
 <!doctype html>
