@@ -1,6 +1,12 @@
 ---
 import { nav, site } from '../data/site';
-import logo from '../assets/brand/logo.png';
+/*
+ * The textless mark, not the full logo: the lockup already sets "El Krimphoff
+ * / Resort - Romblon" in type right beside it, and the old logo.png carries
+ * its own baked-in wordmark. Two wordmarks touching reads as a mistake.
+ * Built by scripts/prepare-logo-mark.mjs from the client's Logo_NoText.png.
+ */
+import logo from '../assets/brand/logo-mark.png';
 import { Image } from 'astro:assets';
 
 const path = routePath(Astro.url.pathname);
@@ -25,10 +31,9 @@ import { url, routePath } from '../lib/link';
         <Image
           src={logo}
           alt=""
-          width={88}
-          height={67}
+          width={148}
           loading="eager"
-          class="h-8 w-auto shrink-0 transition-transform duration-300 group-hover:scale-105 sm:h-9"
+          class="h-10 w-auto shrink-0 transition-transform duration-300 group-hover:scale-105 sm:h-12"
         />
         <span class="flex flex-col leading-none">
           <span

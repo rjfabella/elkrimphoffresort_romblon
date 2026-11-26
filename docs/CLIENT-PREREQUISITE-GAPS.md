@@ -33,12 +33,34 @@ listings spell it **El Krim*p*hoff Resort**. The brief specifies the domain `elk
 **Resolved: the correct spelling is KRIMPHOFF.** The domain is `elkrimphoffresort.com` and all
 "Krimhoff" references are disregarded. Client to acknowledge in writing before purchase (§V.2).
 
-### 2. Logo in high resolution *(§III.1 — not met)*
-Supplied: `logo.jpeg`, **618 × 468 px, JPEG, solid white background**.
-Needed: vector (AI, SVG, EPS or PDF) or, failing that, a PNG with a transparent background at
-≥ 2000 px. The current file cannot be placed on a photo, in the header, or on a dark footer without
-a visible white box, and will look soft on retina screens and in social share previews.
-*If no vector exists, we can hand-trace it to SVG — budget ~half a day, quote separately.*
+### 2. Logo in high resolution *(§III.1 — partly met, 26 Nov)*
+The client supplied **`Logo_NoText.png`, 1442 × 1091, the mark without the wordmark**. Still a
+white background rather than transparency, but 2.3× the resolution of the original and free of
+baked-in type, which is a real improvement.
+
+**Now in use:** the site header. `scripts/prepare-logo-mark.mjs` removes the white background and
+outputs `src/assets/brand/logo-mark.png`. The header previously showed the full logo *including its
+wordmark* directly beside the typeset "El Krimphoff / Resort · Romblon" — two wordmarks touching.
+The mark alone is the correct lockup, and it is set larger now that it is not competing with type.
+
+**Still outstanding:**
+- **Vector artwork** (AI, SVG, EPS or PDF). Both supplied files are raster. At 1442 px the mark is
+  fine for the header and favicons but cannot be printed large or placed at full-bleed.
+  *If no vector exists, we can hand-trace it to SVG — budget ~half a day, quote separately.*
+- The **favicons, social share cards and price-sheet logo** are still generated from the old
+  618 × 468 `logo.jpeg`. They would all be visibly sharper rebuilt from `Logo_NoText.png`, and the
+  favicon in particular is currently a wordmark rendered at 16 px, which is unreadable by
+  definition. Not changed yet because only the header was asked for — say the word.
+
+### 2b. Tripadvisor listing URL *(new, 26 Nov — not met)*
+The home page now shows a **5.0 Tripadvisor rating** in the welcome stat row, on the Developer's
+instruction. Two things are needed to stand it up:
+- The **Tripadvisor listing URL**, so the figure links to its source. An unlinked rating is just a
+  claim; a linked one is evidence, and visitors do check.
+- Confirmation that **5.0 is the current score**. Ratings move. If it slips and the site still says
+  5.0, that is a misrepresentation on the client's own website, so it needs an owner.
+
+Until the URL arrives the figure is displayed unlinked.
 
 ### 3. ~~Restaurant menu~~ ✅ RESOLVED 26 Nov
 

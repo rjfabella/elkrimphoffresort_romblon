@@ -14,7 +14,8 @@
     "media:photos": "node scripts/prepare-photos.mjs",
     "media:video": "node scripts/prepare-video.mjs",
     "media:logo": "node scripts/prepare-logo.mjs",
-    "media:og": "node scripts/prepare-og.mjs"
+    "media:og": "node scripts/prepare-og.mjs",
+    "media:logo-mark": "node scripts/prepare-logo-mark.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",

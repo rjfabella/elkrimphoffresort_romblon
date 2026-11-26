@@ -64,22 +64,42 @@ import { url } from '../lib/link';
           a year. We have room for all three.
         </p>
 
-        <dl class="mt-9 grid grid-cols-3 gap-4 border-t border-sand-200 pt-7">
+        {/*
+            Two of these three values are phrases rather than single tokens, so
+            the display size steps down on narrow screens - at 375px each column
+            is only ~105px wide and "World-class" set at text-3xl overflows it.
+            items-start keeps the three LABELS on one line, which is what the
+            eye tracks across a stat row. Aligning bottoms instead lets the
+            star row shove the first cell out of step with the other two.
+        */}
+        <dl class="mt-9 grid grid-cols-3 items-start gap-4 border-t border-sand-200 pt-7">
           <div>
-            <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">Room types</dt>
-            <dd class="mt-1.5 font-display text-3xl font-semibold text-ocean-900">
-              {rooms.length}
+            <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">Tripadvisor</dt>
+            <dd class="mt-1.5 font-display text-2xl font-semibold leading-tight text-ocean-900 sm:text-3xl">
+              5.0
+              <span class="sr-only">out of 5</span>
+              <span class="mt-1 flex gap-0.5 text-sunset-600" aria-hidden="true">
+                {
+                  Array.from({ length: 5 }).map(() => (
+                    <svg viewBox="0 0 20 20" class="h-3 w-3 fill-current">
+                      <path d="M10 1.6l2.5 5.3 5.5.8-4 4.1.9 5.8L10 14.9l-4.9 2.7.9-5.8-4-4.1 5.5-.8z" />
+                    </svg>
+                  ))
+                }
+              </span>
             </dd>
           </div>
           <div>
-            <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">Venues</dt>
-            <dd class="mt-1.5 font-display text-3xl font-semibold text-ocean-900">
-              {venues.length}
+            <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">Sunsets</dt>
+            <dd class="mt-1.5 font-display text-xl font-semibold leading-tight text-ocean-900 sm:text-3xl">
+              World-class
             </dd>
           </div>
           <div>
             <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">Front desk</dt>
-            <dd class="mt-1.5 font-display text-3xl font-semibold text-ocean-900">24h</dd>
+            <dd class="mt-1.5 font-display text-2xl font-semibold leading-tight text-ocean-900 sm:text-3xl">
+              24h
+            </dd>
           </div>
         </dl>
       </div>
