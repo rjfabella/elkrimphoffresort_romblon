@@ -7,10 +7,10 @@
  * Source note carried through verbatim: "Prices are subject to change without
  * notice. Please inquire about special promotions and discounts available."
  *
- * One discrepancy flagged for the client, not resolved here: the spa sheets
- * give the address as "Sitio Babangtan, Brgy. Lonos, Romblon" while the signed
- * agreement and the website use Barangay Sawang. See
- * docs/CLIENT-PREREQUISITE-GAPS.md note 9.
+ * The address printed on these sheets - "Sitio Babangtan, Brgy. Lonos,
+ * Romblon" - contradicted the agreement's Brgy. Sawang. The client settled it
+ * on 26 Nov 2026 in favour of Lonos, so the sheets were right and the site now
+ * matches them. See docs/CLIENT-PREREQUISITE-GAPS.md note 9.
  */
 
 export interface SpaTreatment {

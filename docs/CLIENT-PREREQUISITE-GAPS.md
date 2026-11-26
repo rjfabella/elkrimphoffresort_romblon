@@ -46,16 +46,15 @@ The client supplied ten menu sheets and two spa sheets in `REFERENCES/PRICING/`.
 transcribed into `src/data/menu.ts` and `src/data/spa.ts`, and both pages now render a generated
 price sheet that visitors can read on the page or download. **Agreement §II.4 is met.**
 
-Three things to confirm, none of them blocking:
+All three follow-up questions were answered by the client on 26 Nov. Nothing outstanding:
 
-1. **The pizza sheet lists "Beef BBQ Pizza — 495" twice.** One of the two was presumably meant to
-   be a different pizza. It appears once on the site. Which should the second one be?
-2. **Spelling corrected in three places**, prices untouched: "Chicken Ceasar Salad" → Caesar,
-   "Beef Brocolli" → Broccoli (the Mains sheet already spells it correctly), and "Chopseuy" →
-   Chopsuey, which the sheets spell both ways. Say the word if any of these should stay as printed.
-3. **The spa sheets give the address as "Sitio Babangtan, Brgy. Lonos, Romblon"**, which contradicts
-   the Barangay Sawang confirmed for the website — see note 9. Worth reconciling before the spa
-   reprints its collateral.
+1. ~~**The pizza sheet lists "Beef BBQ Pizza — 495" twice.**~~ ✅ Confirmed a duplication error on
+   the sheet, not a second pizza. It appears once on the site. Worth fixing on the printed sheet.
+2. ~~**Spelling corrected in three places**~~ ✅ Corrections accepted: "Chicken Ceasar Salad" →
+   Caesar, "Beef Brocolli" → Broccoli, "Chopseuy" → Chopsuey. Prices untouched.
+3. ~~**The spa sheets give the address as "Sitio Babangtan, Brgy. Lonos, Romblon"**~~ ✅ **Brgy.
+   Lonos is correct**, and the spa's collateral was right all along. The site now uses it — see
+   note 9.
 
 ### 4. Room bed configuration and inclusions *(§II.3, §III.5 — not met)*
 Scope requires "bed configuration, capacity, inclusions" per room type. Supplied data has capacity,
@@ -93,15 +92,23 @@ Needed: check-in / check-out times, cancellation and no-show policy, children po
 corkage, outside food, security deposit, payment methods accepted on site, quiet hours.
 Guests ask these before booking; their absence costs direct bookings.
 
-### 9. ~~Address discrepancy~~ ✅ RESOLVED 24 Nov
-Two different addresses appear in the material:
+### 9. ~~Address discrepancy~~ ✅ RESOLVED 26 Nov — *revised, supersedes the 24 Nov reading*
+Three sources, two addresses:
 - Agreement §I: *Sawang–Agnipa Road, Brgy. Sawang, Romblon, Romblon*
-- Business Details: *Sitio Babangtan, Barangay Lonos, Romblon Island, Romblon, 5500*
+- Business Details sheet: *Sitio Babangtan, Barangay Lonos, Romblon Island, Romblon, 5500*
+- The spa's printed price list: *Sitio Babangtan, Brgy. Lonos, Romblon*
 
-**Resolved: Brgy. Sawang is correct.** The website, footer and schema markup will use
-**Sawang–Agnipa Road, Brgy. Sawang, Romblon, Romblon, Philippines 5500**, with the map pin at
-12.5589681, 122.2513569. ⚠️ This must be made to match the Google Business Profile exactly for local
-SEO to work — if the profile currently says Brgy. Lonos, it should be corrected there too.
+**Resolved: Brgy. Lonos is correct**, confirmed by the client on 26 Nov. The agreement is the odd
+one out. The website, footer, contact page and schema markup now use
+**Sitio Babangtan, Barangay Lonos, Romblon, Romblon, Philippines 5500**, with the map pin unchanged
+at 12.5589681, 122.2513569. The "Sawang–Agnipa Road" line was dropped with the Sawang reading —
+if that road name should still appear, say so and it goes back in above the sitio.
+
+⚠️ Two follow-ups for the client, neither blocking the build:
+- The **Google Business Profile** has to match this character for character or the local SEO work is
+  wasted. If it says Brgy. Sawang, it needs correcting there.
+- The **signed agreement §I prints the old address**. Harmless for the website, but worth a note on
+  file in case it matters to the contract record.
 
 ### 10. Promo video — hosting and music rights
 The file is 905 MB, which cannot be hosted on the website's own hosting. Plan is to upload it to the
@@ -136,10 +143,9 @@ the homepage background. Please confirm:
 >    elkrim**p**hoffresort.com so it matches your listings?
 > 2. **The logo** in vector (AI/SVG/EPS/PDF) or a transparent PNG — the file sent is small with a
 >    white background and can't be used on the header or over photos.
-> 3. ~~The names and prices of the dishes~~ — **received, thank you.** The full menu and the spa
->    price list are both on the site now. Two small things: the pizza sheet lists "Beef BBQ Pizza"
->    twice at ₱495 — what should the second one be? And the spa sheets give the address as Brgy.
->    Lonos while we are using Brgy. Sawang (see item 8).
+> 3. ~~The names and prices of the dishes~~ — **received and built, thank you.** The full menu and
+>    the spa price list are both on the site. Both queries are closed: the duplicate "Beef BBQ
+>    Pizza" was a printing slip, and Brgy. Lonos is confirmed (item 8).
 > 4. **Per room:** bed configuration, what's included, whether the rate is per night and whether
 >    breakfast is included. (Also please double-check the Family Suite — it shows 20 sqm for 6 pax
 >    at ₱2,200, smaller than the Double Room at the same price.)
@@ -147,8 +153,9 @@ the homepage background. Please confirm:
 > 6. **Google Business Profile link**, your **inquiry email address**, and confirmation that
 >    m.me/elkrimphoffresort is your Messenger link.
 > 7. **House rules** — check-in/out times, cancellation policy, children, pets, corkage.
-> 8. **Your correct written address** — the agreement says Brgy. Sawang and the details sheet says
->    Brgy. Lonos. Which should appear on the site?
+> 8. ~~**Your correct written address**~~ — **confirmed: Barangay Lonos.** The site now reads
+>    *Sitio Babangtan, Barangay Lonos, Romblon, Romblon 5500*. Please check your Google Business
+>    Profile says exactly the same — Google treats a different address as a different business.
 > 9. The promo video is 905 MB, so it needs to go on **YouTube** and be embedded. Do you have a
 >    channel, and is the background music licensed for online use?
 >

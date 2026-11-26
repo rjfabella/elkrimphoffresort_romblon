@@ -27,9 +27,21 @@ export const site = {
   url: 'https://elkrimphoffresort.com',
 
   location: {
-    /** Confirmed 24 Nov 2026: Brgy. Sawang is correct (per the signed agreement). */
-    street: 'Sawang-Agnipa Road',
-    barangay: 'Barangay Sawang',
+    /**
+     * Address confirmed by the client on 26 Nov 2026: Barangay LONOS.
+     *
+     * This supersedes the 24 Nov reading. The signed agreement S.I prints
+     * "Sawang-Agnipa Road, Brgy. Sawang", but the client's own Business Details
+     * sheet and the spa's printed price list both say "Sitio Babangtan,
+     * Barangay Lonos" - and the client has ruled Lonos correct. The road name
+     * belonged to the Sawang reading, so the two lines below are the client's
+     * own: sitio, then barangay.
+     *
+     * This has to match the Google Business Profile character for character or
+     * the local SEO work is wasted. See docs/CLIENT-PREREQUISITE-GAPS.md note 9.
+     */
+    street: 'Sitio Babangtan',
+    barangay: 'Barangay Lonos',
     locality: 'Romblon',
     region: 'Romblon',
     regionLong: 'Mimaropa',

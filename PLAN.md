@@ -16,7 +16,7 @@
 | Promo video | **Silent 10 s hero loop** (1.3 MB, built 24 Nov) + a **YouTube embed section** (link to be supplied by client later) |
 | Phase 2 backend | **Cloudflare Workers + D1 + Cron Triggers + Cloudflare Access** |
 | Brand spelling | **El Krimphoff Resort** everywhere. All "Krimhoff" (no P) references are disregarded. |
-| Address | **Sawang–Agnipa Road, Brgy. Sawang, Romblon, Romblon** (per the signed agreement) |
+| Address | **Sitio Babangtan, Brgy. Lonos, Romblon, Romblon 5500** — confirmed by the client 26 Nov; supersedes the Brgy. Sawang printed in the agreement |
 | **Start Date** | **Thu 26 Nov 2026** — confirmed by the Developer |
 
 ---
