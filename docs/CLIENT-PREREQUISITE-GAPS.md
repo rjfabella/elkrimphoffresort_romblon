@@ -101,8 +101,9 @@ Three sources, two addresses:
 **Resolved: Brgy. Lonos is correct**, confirmed by the client on 26 Nov. The agreement is the odd
 one out. The website, footer, contact page and schema markup now use
 **Sitio Babangtan, Barangay Lonos, Romblon, Romblon, Philippines 5500**, with the map pin unchanged
-at 12.5589681, 122.2513569. The "Sawang–Agnipa Road" line was dropped with the Sawang reading —
-if that road name should still appear, say so and it goes back in above the sitio.
+at 12.5589681, 122.2513569. The "Sawang–Agnipa Road" line was dropped with the Sawang reading,
+and the Developer confirmed on 26 Nov that it stays out: the address is the sitio and the barangay,
+exactly as the client's own two sources print it. No street line.
 
 ⚠️ Two follow-ups for the client, neither blocking the build:
 - The **Google Business Profile** has to match this character for character or the local SEO work is
