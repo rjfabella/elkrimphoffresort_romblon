@@ -1,12 +1,12 @@
 # Client Prerequisites — Status & Outstanding Items
 
 Checked against **Agreement §III (Client Prerequisites)** and **§II (Scope of Work)**,
-using the material supplied in `REFERENCES/` as of 24 Nov 2026.
+using the material supplied in `REFERENCES/`. First compiled 24 Nov 2026, last updated 1 Dec 2026.
 
-> Under §IV, the **Start Date is the day the Developer confirms all prerequisites are complete.**
-> Nine items below are still open. Confirming the start now would run the 14-day clock while
-> content is missing — close these first, or confirm with the open items explicitly carved out
-> in writing.
+> **Start Date confirmed as 26 Nov 2026** with the open items carved out in writing. Draft
+> presentation **6 Dec**, Final Date **9 Dec**. **Eight items below are still open** — each is
+> built as an honest placeholder, so none of them blocks the draft, but under §IV anything that
+> arrives late moves the Final Date day for day. Keep that acknowledged in writing (§X.2).
 
 ---
 
@@ -18,8 +18,9 @@ using the material supplied in `REFERENCES/` as of 24 Nov 2026.
 | III.3 | Promo video (905 MB MP4) | ✅ Received — needs a hosting decision, see note 10 |
 | III.5 | Room name, capacity, size, rate, description (4 room types) | ⚠️ Partial — see note 4 |
 | III.6 | Restaurant hours, cuisine, 16 dish photographs, and the full menu with prices | ✅ Complete |
-| III.7 | Phone numbers, Facebook, Instagram | ⚠️ Partial — see notes 5, 6 |
-| III.8 | Resort tagline, venue descriptions, room descriptions | ⚠️ Partial — see note 7 |
+| III.7 | Contact number (single, confirmed 1 Dec), Facebook, Instagram | ⚠️ Partial — email and Google Business Profile still missing, see notes 6, 7 |
+| — | Facility opening hours, incl. the spa's Thursday closure (confirmed 1 Dec) | ✅ Complete |
+| III.8 | Resort tagline, venue descriptions, room descriptions | ⚠️ Partial — house rules still missing, see note 8 |
 | — | Google Maps link, directions, operating hours, function hall rates, catering rate | ✅ Received |
 
 ---
@@ -112,8 +113,8 @@ yet, creating one is strongly recommended — it is the single highest-impact fr
 resort and feeds the Google Maps panel.
 
 ### 7. Email address and Messenger link *(§II.5, §III.7 — not met)*
-Scope requires the events/inquiries section to link to "Messenger, phone and email". Only phone
-numbers and a Facebook page URL were supplied. Needed:
+Scope requires the events/inquiries section to link to "Messenger, phone and email". The phone
+number (note 11) and a Facebook page URL are in hand; the other two are not. Needed:
 - The resort's booking/inquiry **email address**
 - Confirmation that `m.me/elkrimphoffresort` is the correct Messenger link
 
@@ -149,6 +150,22 @@ the homepage background. Please confirm:
 - The background music in the video is licensed for public/commercial web use — otherwise YouTube
   may mute or block it, and we should swap the audio
 
+### 11. ~~Contact number and spa hours~~ ✅ RESOLVED 1 Dec 2026
+Two corrections from the client, both now live:
+
+- **One contact number for the whole resort: +63 923 803 8731.** The business details sheet gave
+  three — one for the resort, one for Bayside Restaurant, one for the spa. All three surfaces now
+  use the single number, including both price sheets and the structured data.
+- **The Saltwater Spa is closed on Thursdays**, 12:00 PM – 9:00 PM on the other six days. It is
+  the only facility that is not open daily.
+
+⚠️ Two follow-ups for the client, neither blocking:
+- Confirm the single number is correct for the **restaurant and the spa** as well, since each has
+  its own Facebook page. Reinstating a separate line for either is a one-line change.
+- The **Google Business Profile and the Facebook pages** should show the same number and the same
+  spa hours. Guests check the listing more often than the website, and Google treats conflicting
+  details as a signal the listing is unmaintained.
+
 ---
 
 ## 📎 Minor / nice-to-have
@@ -166,32 +183,67 @@ the homepage background. Please confirm:
 
 ## Suggested message to the Client
 
-> Hi Kristel — thank you for the photos and video, the quality is great. Before I start the 14-day
-> build clock, I need a few things to complete the prerequisites in Section III:
+*Rewritten 1 Dec 2026. The build is underway, the draft is on 6 Dec, so this is now a list of
+what is still missing rather than a request to start.*
+
+> Hi Kristel — the site is coming along well. The menu and spa price list you sent on 26 Nov are
+> both built and look great, and the address and the spelling are both settled. Thank you.
 >
-> 1. **The domain spelling** — everything (your signage, logo, Facebook, Agoda, Booking.com) spells it
->    "El Krim**p**hoff". The brief has the domain without the P. Can we confirm we register
->    elkrim**p**hoffresort.com so it matches your listings?
-> 2. **The logo** in vector (AI/SVG/EPS/PDF) or a transparent PNG — the file sent is small with a
->    white background and can't be used on the header or over photos.
-> 3. ~~The names and prices of the dishes~~ — **received and built, thank you.** The full menu and
->    the spa price list are both on the site. Both queries are closed: the duplicate "Beef BBQ
->    Pizza" was a printing slip, and Brgy. Lonos is confirmed (item 8).
-> 4. **Per room:** bed configuration, what's included, whether the rate is per night and whether
->    breakfast is included. (Also please double-check the Family Suite — it shows 20 sqm for 6 pax
->    at ₱2,200, smaller than the Double Room at the same price.)
-> 5. **Booking links for Hotels.com, Trip.com and Airbnb** — or let me know if you're not listed there.
-> 6. **Google Business Profile link**, your **inquiry email address**, and confirmation that
->    m.me/elkrimphoffresort is your Messenger link.
-> 7. **House rules** — check-in/out times, cancellation policy, children, pets, corkage.
-> 8. ~~**Your correct written address**~~ — **confirmed: Barangay Lonos.** The site now reads
->    *Sitio Babangtan, Barangay Lonos, Romblon, Romblon 5500*. Please check your Google Business
->    Profile says exactly the same — Google treats a different address as a different business.
-> 9. The promo video is 905 MB, so it needs to go on **YouTube** and be embedded. Do you have a
->    channel, and is the background music licensed for online use?
+> **I'm presenting the draft on Sunday 6 Dec.** Eight things are still open. Everything below
+> is already on the site as a placeholder, so nothing is blocked — but each one is a real gap a
+> guest would notice, and under Section IV anything that arrives after the draft moves the final
+> date day for day.
 >
-> Once these are in, I'll confirm the Start Date in writing and the 14 days begin.
+> **Two things I've just changed — please confirm I have them right:**
 >
-> **Update 26 Nov:** Start Date confirmed as **26 Nov 2026**; draft presentation **6 Dec**, final
-> **9 Dec**. Items still outstanding above will be built with placeholders and swapped in on arrival —
-> but under Section IV any that arrive late move the Final Date day-for-day.
+> - **One contact number.** Everything now shows **+63 923 803 8731**. You had three different
+>   numbers on the business details sheet — one for the resort, one for Bayside Restaurant and
+>   one for the spa. Is this one number correct for all three? If the restaurant or the spa
+>   should keep its own line, tell me which and I'll put it back.
+> - **The spa is closed Thursdays.** It now shows *12:00 PM – 9:00 PM, closed Thursdays*
+>   everywhere, including the downloadable price list. Is that permanent, or seasonal?
+>
+> If either of those is also wrong on your **Google Business Profile or Facebook**, please fix it
+> there too — guests check the listing more often than the website.
+>
+> **Still needed:**
+>
+> 1. **The logo in vector** (AI, SVG, EPS or PDF). The textless PNG you sent covers the website
+>    beautifully — header, favicons, share images are all rebuilt from it. But it's a photo-type
+>    file, so it can't be printed large or put on signage without going soft. If no vector exists,
+>    I can trace one; it's about half a day and I'd quote it separately.
+> 2. **Your Tripadvisor listing link**, and confirmation that **5.0 is still the current score.**
+>    The home page shows that rating; right now it's an unlinked claim, and a linked one is
+>    evidence. If the score moves, the website needs to move with it.
+> 3. **Per room — bed configuration and what's included.** For each of the four room types: the
+>    beds (e.g. one queen, or two doubles), what's in the room (aircon, hot shower, WiFi, TV,
+>    towels, toiletries, fridge, balcony), whether the rate is per night, and whether breakfast
+>    is included. Any extra-person charge or holiday rate too.
+>    *Also worth a second look:* the **Family Suite** shows 20 sqm for 6 guests at ₱2,200 —
+>    smaller than the Double Room at the same price. Is that right?
+> 4. **Booking links for Hotels.com, Trip.com and Airbnb** — or just tell me you're not listed
+>    there and I'll leave them off rather than show dead buttons.
+>    *Note:* the Agoda, Booking.com and Expedia links you sent are deep links with session IDs and
+>    a fixed check-in date (the Agoda one is pinned to 30 Jan 2027). I'm replacing them with the
+>    plain listing URLs so guests land on live availability — let me know if you'd rather not.
+> 5. **Your Google Business Profile link.** If you don't have one yet, it's the single most
+>    valuable free listing for a resort and it feeds the Google Maps panel — I'd strongly suggest
+>    setting one up, and I can walk you through it.
+> 6. **An inquiry email address**, and confirmation that **m.me/elkrimphoffresort** is your
+>    Messenger link. The events page is meant to offer Messenger, phone and email; right now it
+>    can only offer two of the three.
+> 7. **House rules** — check-in and check-out times, cancellation and no-show policy, children,
+>    pets, corkage, outside food, deposit, how guests can pay on site. Guests ask these before
+>    they book, and not answering them costs you direct bookings.
+> 8. **The promo video.** It's 905 MB, too large to host on the site itself, so it needs to go on
+>    a **YouTube channel** and be embedded. Do you have one, or shall I help set it up? And is the
+>    background music licensed for online use — otherwise YouTube may mute it and we should swap
+>    the audio.
+>
+> If you can get me the room details (3) and the booking links (4) before the weekend, those are
+> the two that change the draft most.
+
+**Already closed, for the record:** the KRIMPHOFF spelling and the domain (24 Nov); the restaurant
+menu and spa price list, including the duplicate pizza line and the three spelling corrections
+(26 Nov); the Barangay Lonos address and the confirmation that it carries no street line (26 Nov);
+the single contact number and the spa's Thursday closure (1 Dec).
