@@ -27,6 +27,15 @@
      #C96A2B manages only 3.76:1 each way, so the token is set to the lightest
      value in the same hue that passes: 4.77:1 with white, 4.62:1 on sand-50.
      Do not lighten it without re-checking both pairings.
+
+     It clears 4.5:1 on white and sand-50 ONLY. The two darker surfaces need a
+     different step, and an eyebrow or inline link that lands on one without
+     saying so is a contrast failure that looks fine to the author:
+       sand-100  #F7F2E9  sunset-600 = 4.28:1  -> use text-sunset-700 (6.25:1)
+       ocean-950 #0A2740  sunset-600 = 3.20:1  -> use text-sunset-300 (8.41:1)
+     Both were live until 2 Dec 2026 and are easy to reintroduce, because the
+     same class passes everywhere else.
+
      sunset-500 (2.72:1 on sand) is decorative only - never put text in it on
      a light background. sunset-300 is for dark sections, where it is 8.41:1. */
   --color-sunset-50:  #FEF7F0;

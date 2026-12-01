@@ -188,9 +188,22 @@ import { url, routePath } from '../lib/link';
     transform: scaleX(1);
   }
 
-  /* Open state */
+  /*
+   * Open state. This MUST set `translate`, not `transform`.
+   *
+   * The closed state is Tailwind's `translate-x-full`, and in Tailwind v4 that
+   * compiles to the `translate` property - `translate: 100% var(--tw-translate-y)`
+   * - not to `transform`. Setting `transform: translateX(0)` here therefore
+   * writes a different property and cannot cancel it: the panel stayed 100%
+   * off-canvas while `inert` was removed, aria-expanded flipped to true and the
+   * page scroll locked. The result was an open menu nobody could see, on every
+   * viewport below lg - phone and tablet, this site's primary targets.
+   *
+   * `transition-transform` in v4 already lists translate among its properties,
+   * so the slide still animates with the class that is on the element.
+   */
   #mobile-menu:not([inert]) {
-    transform: translateX(0);
+    translate: none;
   }
 
   [data-menu-item] {

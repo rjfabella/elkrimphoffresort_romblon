@@ -233,7 +233,8 @@ import { url } from '../lib/link';
   <Section tone="ocean">
     <div class="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-16">
       <div data-reveal>
-        <p class="eyebrow">Gather</p>
+        <!-- text-sunset-300: the eyebrow default is 3.20:1 on ocean-950. -->
+        <p class="eyebrow text-sunset-300">Gather</p>
         <h2 class="text-display mt-3 text-white">
           Four venues, from a proposal for two to a wedding for a hundred and fifty
         </h2>
@@ -325,7 +326,9 @@ import { url } from '../lib/link';
       class="grid gap-8 rounded-card bg-sand-100 p-8 sm:p-12 lg:grid-cols-[1.2fr_1fr] lg:items-center"
     >
       <div>
-        <p class="eyebrow">Finding us</p>
+        <!-- text-sunset-700: this card is sand-100, where the eyebrow
+             default is 4.28:1. On sand-50 and white it passes unaided. -->
+        <p class="eyebrow text-sunset-700">Finding us</p>
         <h2 class="text-title mt-3 text-ocean-950">
           Fifteen minutes from Romblon Port
         </h2>
