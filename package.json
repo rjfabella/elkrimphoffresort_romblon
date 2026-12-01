@@ -11,6 +11,7 @@
     "build:fast": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "test": "node --import ./tests/register.mjs --test tests/functional.test.mjs",
     "media:photos": "node scripts/prepare-photos.mjs",
     "media:video": "node scripts/prepare-video.mjs",
     "media:logo": "node scripts/prepare-logo.mjs",

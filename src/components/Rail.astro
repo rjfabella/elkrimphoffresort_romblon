@@ -66,9 +66,20 @@ const { label, arrows = true, class: className = '' } = Astro.props;
 
       const sync = () => {
         if (!prev || !next) return;
+        /*
+         * A rail does not rest at scrollLeft 0. `.rail` carries
+         * `padding-inline: var(--spacing-gutter)` so the cards bleed to the
+         * viewport edge, and with `scroll-snap-type: x mandatory` the first
+         * valid snap position is the first item's start - one gutter in.
+         * Scrolling to 0 springs straight back. Comparing against 0 therefore
+         * never matched, and the left arrow stayed enabled at the start of
+         * every rail, looking live while doing nothing. The gutter changes
+         * with the breakpoint, so it is read rather than hard-coded.
+         */
+        const floor = parseFloat(getComputedStyle(rail).paddingInlineStart) || 0;
         // 2px tolerance for sub-pixel scroll widths.
         const max = rail.scrollWidth - rail.clientWidth - 2;
-        prev.disabled = rail.scrollLeft <= 2;
+        prev.disabled = rail.scrollLeft <= floor + 2;
         next.disabled = rail.scrollLeft >= max;
       };
 
