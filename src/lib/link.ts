@@ -7,8 +7,8 @@
  * "/<repo>/". Astro rewrites asset URLs for the base automatically but it
  * cannot rewrite hand-written hrefs, so every internal link goes through here.
  *
- *   url('/')        -> '/'            or '/elkrimhoffresort_romblon/'
- *   url('/rooms')   -> '/rooms'       or '/elkrimhoffresort_romblon/rooms'
+ *   url('/')        -> '/'            or '/elkrimphoffresort_romblon/'
+ *   url('/rooms')   -> '/rooms'       or '/elkrimphoffresort_romblon/rooms'
  */
 
 const BASE = import.meta.env.BASE_URL || '/';

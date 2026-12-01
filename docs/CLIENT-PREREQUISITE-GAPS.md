@@ -38,19 +38,27 @@ The client supplied **`Logo_NoText.png`, 1442 × 1091, the mark without the word
 white background rather than transparency, but 2.3× the resolution of the original and free of
 baked-in type, which is a real improvement.
 
-**Now in use:** the site header. `scripts/prepare-logo-mark.mjs` removes the white background and
-outputs `src/assets/brand/logo-mark.png`. The header previously showed the full logo *including its
-wordmark* directly beside the typeset "El Krimphoff / Resort · Romblon" — two wordmarks touching.
-The mark alone is the correct lockup, and it is set larger now that it is not competing with type.
+**Now in use: every brand surface.** `scripts/prepare-logo.mjs` (keying shared via
+`scripts/lib/key-logo.mjs`) removes the white background and outputs the mark, the favicons, the
+touch icon, the price-sheet logo and the social share cards — all from `Logo_NoText.png`, as of
+26 Nov. The old 618 × 468 `logo.jpeg` is no longer the source of anything.
+
+- **Header and footer** show the mark alone. Both already set "El Krimphoff / Resort · Romblon" in
+  type immediately beside it, so the full logo put two wordmarks touching, which reads as a
+  mistake. The mark is set larger now that it is not competing with type.
+- **Favicons** are legible at 32 and 48 px and a recognisable shape at 16 px, where a wordmark
+  cannot be legible by definition. `favicon.ico` is now a real multi-size ICO (16/32/48).
+- **Share cards** do carry the wordmark, typeset beside the mark in the header's arrangement — a
+  card can be saved and reposted with no title attached, so it is the one surface where nothing
+  else names the resort.
 
 **Still outstanding:**
 - **Vector artwork** (AI, SVG, EPS or PDF). Both supplied files are raster. At 1442 px the mark is
-  fine for the header and favicons but cannot be printed large or placed at full-bleed.
+  fine for the header, favicons and share cards but cannot be printed large or placed at
+  full-bleed.
   *If no vector exists, we can hand-trace it to SVG — budget ~half a day, quote separately.*
-- The **favicons, social share cards and price-sheet logo** are still generated from the old
-  618 × 468 `logo.jpeg`. They would all be visibly sharper rebuilt from `Logo_NoText.png`, and the
-  favicon in particular is currently a wordmark rendered at 16 px, which is unreadable by
-  definition. Not changed yet because only the header was asked for — say the word.
+- A **transparent** version of the mark would let us drop the keying step. Not blocking: the
+  pipeline keys the white out reliably.
 
 ### 2b. Tripadvisor listing URL *(new, 26 Nov — not met)*
 The home page now shows a **5.0 Tripadvisor rating** in the welcome stat row, on the Developer's

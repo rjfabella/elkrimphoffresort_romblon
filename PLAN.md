@@ -3,7 +3,7 @@
 **Phase 1:** Resort Website & Booking Links Hub
 **Contract:** ₱19,000.00 — ₱9,500 paid 23 Nov 2026, ₱9,500 + domain due before go-live
 **Developer:** Rodel Joseph F. Fabella · **Client:** Kristel F. Mallen, Operational Manager
-**Hosting:** GitHub Pages · **DNS:** Cloudflare · **Repo:** `rjfabella/elkrimhoffresort_romblon`
+**Hosting:** GitHub Pages · **DNS:** Cloudflare · **Repo:** `rjfabella/elkrimphoffresort_romblon`
 
 ---
 
@@ -37,12 +37,14 @@ Every authoritative source spells it with a **P**:
 | Agoda / Booking.com / Expedia listings | El Krim**p**hoff Resort |
 | Google Maps place | El Krim**p**hoff Resort |
 
-The brief specifies `elkrimhoffresort.com` (no P) and the GitHub repo is `elkrimhoffresort_romblon` (no P).
+The brief specifies `elkrimhoffresort.com` (no P), and the GitHub repo was originally
+`elkrimhoffresort_romblon` (no P) to match it.
 **Decided:** register **`elkrimphoffresort.com`** as the canonical domain. A misspelled domain
 permanently splits SEO from the OTA listings, the Google Business Profile and the Facebook page,
-and looks like a typo on printed collateral. The repo name `elkrimhoffresort_romblon` stays as-is —
-it is not public-facing. The client still needs to confirm this spelling in writing before the
-domain is purchased in their name (Agreement V.2).
+and looks like a typo on printed collateral. The repo has since been renamed to
+**`elkrimphoffresort_romblon`** to match, so the pre-go-live preview URL carries the P as well:
+`https://rjfabella.github.io/elkrimphoffresort_romblon/`. The client still needs to confirm this
+spelling in writing before the domain is purchased in their name (Agreement V.2).
 
 ### 0.2 Promo video is 905 MB — cannot live in the repo ✅ resolved
 
@@ -142,7 +144,7 @@ simulated 4G; CLS < 0.05; total JS ≤ 15 KB gzipped.
    (orange) with SSL mode **Full (strict)** — never Flexible, which causes redirect loops.
 5. Cloudflare: Always Use HTTPS, Auto Minify off (Astro already minifies), Brotli on.
 6. Until the balance + domain are paid, the site stays on the private preview URL
-   `rjfabella.github.io/elkrimhoffresort_romblon` (Agreement V.1) with `noindex` set.
+   `rjfabella.github.io/elkrimphoffresort_romblon` (Agreement V.1) with `noindex` set.
 
 ---
 

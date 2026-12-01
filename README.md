@@ -4,9 +4,9 @@ Phase 1: Resort Website & Booking Links Hub.
 Romblon Island, Philippines. Built with Astro 5, Tailwind CSS v4, deployed to GitHub Pages.
 
 > **The resort is spelled KRIM-P-HOFF.** The signage, logo, signed agreement, Facebook,
-> Instagram, Google Maps and every OTA listing carry the P. The repository name
-> (`elkrimhoffresort_romblon`) does not — it is internal and not public-facing.
-> The live domain is **elkrimphoffresort.com**.
+> Instagram, Google Maps and every OTA listing carry the P — and so, now, does the
+> repository: `rjfabella/elkrimphoffresort_romblon`. The brief's `elkrimhoffresort.com`
+> (no P) is disregarded. The live domain is **elkrimphoffresort.com**.
 
 ---
 
@@ -79,15 +79,24 @@ Mobile is the primary target: 375 px baseline, 44 px tap targets, and a sticky
 
 ### Hero video
 
-`scripts/prepare-video.mjs` cuts the home hero loop from the 905 MB promo video. The only
-sustained aerial footage in the source runs 180.0–185.2 s (everything after fades to
-black), so that 5 s is played forward then reversed — a seamless ~10 s ping-pong loop
-with no visible cut, at **1.3 MB**, silent, 1280×720.
+`scripts/prepare-video.mjs` cuts the home hero loop from the 905 MB promo video: four
+clips of the resort — aerial approach, entrance gate, over the rooms, coast aerial —
+joined with crossfades, at **8.37 s / 1.83 MB**, silent, 1280×720, CRF 35.
+
+The loop point is hidden by crossfading the tail back over the head, so playback ends
+exactly where the tail began and wraps with no visible join. The clip order puts that
+seam between two aerials of the coast; blending an aerial into a ground-level shot would
+show, because the horizon jumps. Every xfade offset is derived from the running length
+rather than hand-written, so retiming one clip cannot drift the loop out of sync.
+
+An earlier version played a single 5 s shot forward then reversed. That loops perfectly
+by construction, but the reversal reads as a glitch the moment anything in frame has
+direction, and one shot never showed the building.
 
 It also emits `src/assets/hero/hero-still.jpg`, the loop's first frame, which the hero
-uses as its backdrop. The still and the video's opening frame are identical, so the loop
-fades in without changing scene. MP4 only — a tuned VP9/WebM encode came out just 14%
-smaller at visibly worse quality.
+uses as its backdrop — so the loop fades in without changing scene. Because the loop
+starts mid-blend, that frame is a blend too. MP4 only — a tuned VP9/WebM encode came out
+just 14% smaller at visibly worse quality.
 
 The loop is skipped entirely on `save-data`, 2G and `prefers-reduced-motion`; those
 visitors get the still and nothing else downloads.
@@ -108,7 +117,7 @@ Pushing to `main` runs `.github/workflows/deploy.yml`, which type-checks, builds
 publishes to GitHub Pages.
 
 **Before go-live** the workflow builds for the private preview at
-`https://rjfabella.github.io/elkrimhoffresort_romblon/`. That build automatically sets
+`https://rjfabella.github.io/elkrimphoffresort_romblon/`. That build automatically sets
 `noindex, nofollow` and `Disallow: /`, so the preview can never outrank the real domain
 later. All internal links go through `url()` in `src/lib/link.ts`, so they work correctly
 under the repo subpath.
@@ -131,13 +140,17 @@ under the repo subpath.
 
 ## Outstanding client content
 
-Nine prerequisites under Agreement §III are still open — the logo in vector, restaurant
-menu highlights, room bed configurations and inclusions, three booking links, the Google
+Eight items under Agreement §III are still open — the logo in vector, the Tripadvisor
+listing URL, room bed configurations and inclusions, three booking links, the Google
 Business Profile, an inquiry email, house rules and the YouTube link.
 
 Every one of them renders as an honest placeholder rather than invented content, and each
-is a one-line swap in `src/data/`. See **[docs/CLIENT-PREREQUISITE-GAPS.md](docs/CLIENT-PREREQUISITE-GAPS.md)**
-for the full list and a ready-to-send message.
+is a one-line swap in `src/data/`.
+
+Three earlier gaps are closed: the restaurant menu and spa price list arrived on 26 Nov and
+are built (§II.4 met), and the brand spelling and the address are both confirmed. See
+**[docs/CLIENT-PREREQUISITE-GAPS.md](docs/CLIENT-PREREQUISITE-GAPS.md)** for the full list
+and a ready-to-send message.
 
 ## Phase 2
 
