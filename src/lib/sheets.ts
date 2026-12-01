@@ -56,10 +56,10 @@ export function restaurantSheet(variant: SheetVariant = 'wide', logoHref?: strin
     smallPrint: `All prices in Philippine pesos and subject to change. Updated ${menuUpdated}.`,
     footer:
       variant === 'narrow'
-        ? [bayside.phone!, 'Open 7:00 AM to 8:00 PM daily']
+        ? [bayside.phone!, `Open ${bayside.hours}`]
         : [
             `${bayside.phone}  ·  El Krimphoff Resort, ${site.location.barangay}, ${site.location.locality}`,
-            'facebook.com/baysiderestaurantph  ·  Open 7:00 AM to 8:00 PM daily',
+            `facebook.com/baysiderestaurantph  ·  Open ${bayside.hours}`,
           ],
   });
 }
@@ -101,10 +101,10 @@ export function spaSheet(variant: SheetVariant = 'wide', logoHref?: string): str
     smallPrint: `${spaNote} All prices in Philippine pesos. Updated ${spaUpdated}.`,
     footer:
       variant === 'narrow'
-        ? [spa.phone!, 'Open 12:00 PM to 9:00 PM daily']
+        ? [spa.phone!, `Open ${spa.hours}`]
         : [
             `${spa.phone}  ·  El Krimphoff Resort, ${site.location.barangay}, ${site.location.locality}`,
-            'Open 12:00 PM to 9:00 PM daily',
+            `Open ${spa.hours}`,
           ],
   });
 }

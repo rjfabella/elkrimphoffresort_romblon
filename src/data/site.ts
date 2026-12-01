@@ -65,8 +65,15 @@ export const site = {
   },
 
   contact: {
-    phone: '+63 969 506 5783',
-    phoneHref: 'tel:+639695065783',
+    /**
+     * The resort's single contact mobile, confirmed 1 Dec 2026. It replaced
+     * three different numbers - one here, one on the restaurant and one on the
+     * spa - that came from the business details sheet. Every Call button, the
+     * footer, the schema and both price sheets now resolve to this one number,
+     * so there is one place to change it.
+     */
+    phone: '+63 923 803 8731',
+    phoneHref: 'tel:+639238038731',
     /** PENDING: resort inquiry email not yet supplied (Agreement S.III.7). */
     email: null as string | null,
     /** PENDING: m.me handle to be confirmed by the client. */

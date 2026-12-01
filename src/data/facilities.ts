@@ -1,7 +1,13 @@
 /**
  * Amenities and facilities.
  * Source: "El Krimphoff Resort - BUSINESS DETAILS.docx".
+ *
+ * The restaurant and the spa each had their own mobile number on that sheet.
+ * Both now point at site.contact.phone: the client confirmed on 1 Dec 2026
+ * that one number serves the whole resort, and three literals in two files is
+ * how two of them end up stale.
  */
+import { site } from './site';
 
 export interface Facility {
   slug: string;
@@ -36,8 +42,8 @@ export const facilities: Facility[] = [
     description:
       'Our bayside restaurant serves Filipino, Italian and American cooking through the day, with the water a few steps away. Open to resort guests and walk-in diners alike.',
     cuisine: ['Filipino', 'Italian', 'American'],
-    phone: '+63 998 433 8937',
-    phoneHref: 'tel:+639984338937',
+    phone: site.contact.phone,
+    phoneHref: site.contact.phoneHref,
     links: [
       { label: 'Facebook', url: 'https://www.facebook.com/baysiderestaurantph' },
       { label: 'Instagram', url: 'https://www.instagram.com/bayside_restaurant/' },
@@ -63,19 +69,19 @@ export const facilities: Facility[] = [
     slug: 'saltwater-spa',
     name: 'The Saltwater Massage & Spa',
     shortName: 'Saltwater Spa',
-    hours: '12:00 PM - 9:00 PM, daily',
-    hoursShort: '12pm - 9pm',
-    hoursISO: 'Mo-Su 12:00-21:00',
+    hours: '12:00 PM - 9:00 PM, closed Thursdays',
+    hoursShort: '12pm - 9pm, closed Thu',
+    hoursISO: 'Mo-We,Fr-Su 12:00-21:00',
     description:
-      'Unwind with a massage by the sea. Walk-ins welcome through the afternoon and evening.',
-    phone: '+63 945 820 7943',
-    phoneHref: 'tel:+639458207943',
+      'Unwind with a massage by the sea. Walk-ins welcome through the afternoon and evening, every day except Thursday.',
+    phone: site.contact.phone,
+    phoneHref: site.contact.phoneHref,
     links: [
       { label: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61586610991925' },
     ],
     photoCategory: 'spa',
     kind: 'wellness',
-    note: 'RESOLVED 26 Nov 2026: treatment list, durations, prices and ten packages supplied and transcribed into src/data/spa.ts; /amenities renders them as a generated price sheet.',
+    note: 'RESOLVED 26 Nov 2026: treatment list, durations, prices and ten packages supplied and transcribed into src/data/spa.ts; /amenities renders them as a generated price sheet. UPDATED 1 Dec 2026: closed Thursdays - the only facility that is not open daily.',
   },
   {
     slug: 'pool',
