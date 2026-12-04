@@ -344,15 +344,14 @@ export const bookingChannels: BookingChannel[] = [
   {
     id: 'airbnb',
     /*
-     * Supplied by the client as an airbnb.co.in link - Airbnb's INDIA domain.
-     * Kept verbatim because it is the client's own link and it does resolve
-     * to listing 19831930 either way, but www.airbnb.com is the neutral
-     * canonical for the same listing and is the better default for a resort
-     * whose guests are not mostly Indian. Flagged for the client to confirm
-     * before go-live.
+     * Listing 19831930. Supplied by the client as an airbnb.co.in link -
+     * Airbnb's INDIA domain, which would have sent a guest in Manila or
+     * Munich to a storefront priced in rupees before it redirected them.
+     * Switched to the neutral www.airbnb.com on the owner's instruction,
+     * 4 Dec 2026; the listing id is unchanged, so it is the same room.
      */
     name: 'Airbnb',
-    url: 'https://www.airbnb.co.in/rooms/19831930',
+    url: 'https://www.airbnb.com/rooms/19831930',
     color: '#E0832F',
     blurb: 'Book the whole place through your Airbnb account.',
     monogram: 'AI',

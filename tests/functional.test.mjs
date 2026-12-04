@@ -106,6 +106,21 @@ const attrOf = (tag, name) =>
   (tag.match(new RegExp(`\\b${name}="([^"]*)"`, 'i')) ?? [])[1];
 
 const hrefsOf = (html) => [...html.matchAll(/\bhref="([^"]*)"/g)].map((m) => m[1]);
+
+/**
+ * The page's own content, without the header and footer.
+ *
+ * The footer carries a link list of every live booking channel on every
+ * route, deliberately. An assertion about where the booking channels do and
+ * do not appear has to be made inside <main>, or it finds the footer and
+ * passes - or fails - for the wrong reason.
+ */
+const mainOf = (html) => {
+  const open = html.indexOf('<main');
+  const close = html.lastIndexOf('</main>');
+  if (open === -1 || close === -1) return '';
+  return html.slice(open, close);
+};
 const titleOf = (html) => (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) ?? [])[1]?.trim();
 
 const metaOf = (html, name) =>
@@ -354,6 +369,51 @@ describe('D. Booking hub', () => {
         `/rooms/${room.slug} has no booking route`,
       );
     }
+  });
+
+  /*
+   * The channel grid lives on /book and nowhere else. /rooms and the room
+   * detail pages each carried their own copy until 4 Dec 2026: a listing URL
+   * that changed had to be right in three places, and a guest who had just
+   * picked a room got a menu of platforms instead of a next step. They hand
+   * off to /book now, and this keeps it that way. Scoped to <main>, because
+   * the footer's link list is a separate thing and stays.
+   */
+  test('only /book carries the channel grid', async () => {
+    const offenders = [];
+    for (const route of ['/rooms', ...rooms.map((r) => `/rooms/${r.slug}`)]) {
+      const { body } = await get(route);
+      const main = mainOf(body);
+      for (const c of liveBookingChannels) {
+        if (c.id === 'direct') continue;
+        if (main.includes(c.url)) offenders.push(`${route}: ${c.name}`);
+      }
+      assert.ok(
+        hrefsOf(main).map(toRoute).includes('/book'),
+        `${route} drops the channel grid but does not link to /book`,
+      );
+    }
+    assert.deepEqual(offenders, [], `A channel is linked outside /book: ${offenders.join('; ')}`);
+  });
+
+  /*
+   * Every listing resolves on any of its brand's country domains, so a wrong
+   * one fails silently - it just shows the guest the wrong storefront and the
+   * wrong currency first. Two are allowed: the brand's global .com, and its
+   * Philippine storefront, which is the right default for a Philippine resort
+   * (expedia.com.ph and ph.hotels.com are both deliberate). A THIRD country is
+   * not: the Airbnb link arrived as airbnb.co.in - India - and was switched to
+   * www.airbnb.com on 4 Dec 2026. This stops it drifting back.
+   */
+  test('booking links use a global or Philippine domain, not a third country', async () => {
+    const offenders = [];
+    for (const c of liveBookingChannels) {
+      if (c.id === 'direct') continue;
+      const host = new URL(c.url).hostname;
+      const ok = host.endsWith('.com') || host.endsWith('.com.ph') || host.endsWith('.ph');
+      if (!ok) offenders.push(`${c.name}: ${host}`);
+    }
+    assert.deepEqual(offenders, [], `Wrong-country booking domain: ${offenders.join('; ')}`);
   });
 });
 

@@ -3,7 +3,6 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Section from '../../components/Section.astro';
 import PhotoGrid from '../../components/PhotoGrid.astro';
-import BookingChannels from '../../components/BookingChannels.astro';
 import RoomCard from '../../components/RoomCard.astro';
 import Rail from '../../components/Rail.astro';
 import Schema from '../../components/Schema.astro';
@@ -196,15 +195,47 @@ import { url } from '../../lib/link';
     )
   }
 
-  <!-- Booking channels -->
+  {/*
+      Hands off to /book rather than repeating the channel grid.
+
+      This page carried a compact copy of all seven booking channels until
+      4 Dec 2026. /rooms gave up the same grid on the same day and for the
+      same reason: one list of platforms, on the page whose job is "how to
+      pay". Two copies is a maintenance trap - a listing URL that changes
+      has to be right in both - and it put a platform menu under a guest
+      who had only just decided on a room.
+
+      The sticky panel above already carries the room-specific Messenger
+      link and the phone number. On a phone that panel sits a long way up,
+      past the gallery, so the secondary link below puts it back within
+      reach of the thumb rather than sending the guest scrolling for it.
+  */}
   <Section
     tone="white"
     tight
     eyebrow="Reserve"
-    title="Book this room"
-    lead="Message us for the best rate, or reserve through your usual platform."
+    title={`Book the ${room.name}`}
+    lead="Messaging us directly is the quickest way to hold a date. Every platform we are listed on is on one page."
   >
-    <BookingChannels roomName={room.name} compact />
+    <div data-reveal class="flex flex-wrap gap-3">
+      <a
+        href={url('/book')}
+        class="inline-flex items-center gap-2 rounded-full bg-sunset-600 px-8 py-4 text-base font-semibold text-white shadow-soft transition-all duration-200 hover:bg-sunset-700 hover:shadow-lift active:scale-[0.98]"
+      >
+        Reserve now
+        <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+          <path d="M8.6 4.6 16 12l-7.4 7.4-1.4-1.4 6-6-6-6z"></path>
+        </svg>
+      </a>
+      <a
+        href={messengerHref}
+        target="_blank"
+        rel="noopener"
+        class="inline-flex items-center gap-2 rounded-full border border-ocean-800 px-8 py-4 text-base font-semibold text-ocean-800 transition-colors duration-200 hover:bg-ocean-800 hover:text-white"
+      >
+        Ask about this room
+      </a>
+    </div>
   </Section>
 
   <!-- Other rooms -->

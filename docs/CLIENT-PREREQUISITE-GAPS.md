@@ -157,11 +157,15 @@ Two notes on the links themselves:
 - The first three were deep links carrying session IDs and fixed check-in dates (the Agoda one
   was pinned to 30 Jan 2027). They were reduced to clean canonical listing URLs so guests land
   on live availability.
-- **The Airbnb link needs a decision.** It was supplied as `airbnb.co.in/rooms/19831930` —
-  Airbnb's *India* domain. It is kept verbatim because it is the client's own link and resolves
-  to the right listing, but `www.airbnb.com/rooms/19831930` is the neutral canonical for the
-  same room and is the better default for a resort whose guests are not mostly Indian. One-word
-  answer either way and we will set it.
+- **The Airbnb link is settled (4 Dec).** It was supplied as `airbnb.co.in/rooms/19831930` —
+  Airbnb's *India* domain — and is now `www.airbnb.com/rooms/19831930` on the owner's
+  instruction. Same listing id, same room; a guest anywhere outside India no longer meets an
+  Indian storefront first.
+- **Expedia and Hotels.com keep their Philippine domains on purpose.** `expedia.com.ph` and
+  `ph.hotels.com` are the right storefront for a Philippine resort — PHP pricing for the
+  largest share of its visitors, and they redirect everyone else. A test allows a brand's
+  global `.com` and its Philippine storefront, and fails on any third country, which is what
+  made the India link worth changing and leaves these two alone.
 
 ### 6. Google Business Profile link *(§II.9, §III.7 — partly met 4 Dec)*
 **What arrived (4 Dec):** a screenshot of the Google review summary for the resort — **4.4 out of
@@ -308,11 +312,11 @@ than a request to start.*
 >    is included. Any extra-person charge or holiday rate too.
 >    *Also worth a second look:* the **Family Suite** shows 20 sqm for 6 guests at ₱2,200 —
 >    smaller than the Double Room at the same price. Is that right?
-> 4. **One small thing on the Airbnb link.** All six booking platforms are live now, thank you —
->    no more "coming soon" buttons. The Airbnb link you sent is the **airbnb.co.in** address,
->    which is Airbnb's India site. It works, so I've left it exactly as you sent it, but
->    **airbnb.com** is the neutral version of the same listing and is probably the better one for
->    guests coming from anywhere else. Say the word and I'll switch it.
+> 4. **Nothing needed — just so you know about the Airbnb link.** All six booking platforms are
+>    live now, thank you — no more "coming soon" buttons. The Airbnb address you sent was the
+>    **airbnb.co.in** one, which is Airbnb's India site; it's now **airbnb.com**, the same
+>    listing without the detour. Expedia and Hotels.com are staying on their Philippine
+>    addresses, which is the right call for a resort here.
 >    *Note:* the Agoda, Booking.com and Expedia links you sent are deep links with session IDs and
 >    a fixed check-in date (the Agoda one is pinned to 30 Jan 2027). I'm replacing them with the
 >    plain listing URLs so guests land on live availability — let me know if you'd rather not.
