@@ -6,10 +6,12 @@ import Section from '../components/Section.astro';
 import Rail from '../components/Rail.astro';
 import RoomCard from '../components/RoomCard.astro';
 import Schema from '../components/Schema.astro';
-import { rooms } from '../data/rooms';
+import MapEmbed from '../components/MapEmbed.astro';
+import { rooms, rateFrom } from '../data/rooms';
 import { venues, catering } from '../data/venues';
 import { facilities } from '../data/facilities';
-import { site } from '../data/site';
+import { site, testimonial } from '../data/site';
+import tripadvisorLogo from '../assets/brand/logo-tripadvisor.png';
 import { getPhotos, pick } from '../lib/photos';
 import { peso } from '../lib/format';
 
@@ -65,36 +67,55 @@ import { url } from '../lib/link';
         </p>
 
         {/*
-            Two of these three values are phrases rather than single tokens, so
-            the display size steps down on narrow screens - at 375px each column
-            is only ~105px wide and "World-class" set at text-3xl overflows it.
-            items-start keeps the three LABELS on one line, which is what the
-            eye tracks across a stat row. Aligning bottoms instead lets the
-            star row shove the first cell out of step with the other two.
+            Two cells. It was three until 4 Dec 2026: "Sunsets / World-class"
+            came out to make room for the Tripadvisor quote below, being the
+            only one of the three that was an adjective rather than a fact,
+            which is the job a guest's own words do better.
+
+            The first cell is the Tripadvisor score when - and only when -
+            someone has verified it. Until then it is the opening rate, which
+            is a fact we hold ourselves. See `rating` in src/data/site.ts for
+            why the 5.0 that used to sit here was removed; restoring it is one
+            value in that file and this cell comes back.
+
+            items-start keeps both LABELS on one line, which is what the eye
+            tracks across a stat row. Aligning bottoms instead lets the star
+            row shove the first cell out of step with the second.
         */}
-        <dl class="mt-9 grid grid-cols-3 items-start gap-4 border-t border-sand-200 pt-7">
-          <div>
-            <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">Tripadvisor</dt>
-            <dd class="mt-1.5 font-display text-2xl font-semibold leading-tight text-ocean-900 sm:text-3xl">
-              5.0
-              <span class="sr-only">out of 5</span>
-              <span class="mt-1 flex gap-0.5 text-sunset-600" aria-hidden="true">
-                {
-                  Array.from({ length: 5 }).map(() => (
-                    <svg viewBox="0 0 20 20" class="h-3 w-3 fill-current">
-                      <path d="M10 1.6l2.5 5.3 5.5.8-4 4.1.9 5.8L10 14.9l-4.9 2.7.9-5.8-4-4.1 5.5-.8z" />
-                    </svg>
-                  ))
-                }
-              </span>
-            </dd>
-          </div>
-          <div>
-            <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">Sunsets</dt>
-            <dd class="mt-1.5 font-display text-xl font-semibold leading-tight text-ocean-900 sm:text-3xl">
-              World-class
-            </dd>
-          </div>
+        <dl class="mt-9 grid grid-cols-2 items-start gap-4 border-t border-sand-200 pt-7">
+          {
+            testimonial.rating !== null ? (
+              <div>
+                <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">
+                  {testimonial.source}
+                </dt>
+                <dd class="mt-1.5 font-display text-2xl font-semibold leading-tight text-ocean-900 sm:text-3xl">
+                  {testimonial.rating.toFixed(1)}
+                  <span class="sr-only">out of 5</span>
+                  <span class="mt-1 flex gap-0.5 text-sunset-600" aria-hidden="true">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <svg
+                        viewBox="0 0 20 20"
+                        class:list={[
+                          'h-3 w-3',
+                          i < Math.round(testimonial.rating!) ? 'fill-current' : 'fill-sand-300',
+                        ]}
+                      >
+                        <path d="M10 1.6l2.5 5.3 5.5.8-4 4.1.9 5.8L10 14.9l-4.9 2.7.9-5.8-4-4.1 5.5-.8z" />
+                      </svg>
+                    ))}
+                  </span>
+                </dd>
+              </div>
+            ) : (
+              <div>
+                <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">Rooms from</dt>
+                <dd class="mt-1.5 font-display text-2xl font-semibold leading-tight text-ocean-900 sm:text-3xl">
+                  {peso(rateFrom)}
+                </dd>
+              </div>
+            )
+          }
           <div>
             <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">Front desk</dt>
             <dd class="mt-1.5 font-display text-2xl font-semibold leading-tight text-ocean-900 sm:text-3xl">
@@ -102,6 +123,83 @@ import { url } from '../lib/link';
             </dd>
           </div>
         </dl>
+
+        {/*
+            The guest's own words, under the numbers they explain.
+
+            Renders a placeholder, not a sample quote, while
+            `testimonial.quote` is null - see src/data/site.ts. Inventing a
+            review and signing a guest's name to it would be a fake record on
+            the client's own site, so the slot stays visibly empty until the
+            real text arrives.
+        */}
+        <figure class="mt-8 rounded-card border border-sand-200 bg-sand-50 p-6 sm:p-7">
+          <div class="flex items-center gap-3">
+            <Image
+              src={tripadvisorLogo}
+              alt={`${testimonial.source} logo`}
+              widths={[36, 72]}
+              sizes="2.25rem"
+              loading="lazy"
+              class="h-9 w-9 shrink-0 rounded-full"
+            />
+            <div>
+              <p class="font-display text-sm font-semibold text-ocean-950">
+                {testimonial.source}
+              </p>
+              <p class="text-xs text-ink-500">What guests say</p>
+            </div>
+          </div>
+
+          {
+            testimonial.quote ? (
+              <>
+                <blockquote class="mt-4">
+                  <p class="font-display text-lg leading-relaxed text-ocean-900 sm:text-xl">
+                    &ldquo;{testimonial.quote}&rdquo;
+                  </p>
+                </blockquote>
+                <figcaption class="mt-4 text-sm text-ink-500">
+                  {testimonial.author}
+                  {testimonial.date && <span> &middot; {testimonial.date}</span>}
+                  {testimonial.url && (
+                    <>
+                      {' '}
+                      &middot;{' '}
+                      <a
+                        href={testimonial.url}
+                        target="_blank"
+                        rel="noopener nofollow"
+                        class="text-ocean-800 underline decoration-sunset-300 underline-offset-4 transition-colors hover:text-sunset-600"
+                      >
+                        Read it on {testimonial.source}</a>
+                    </>
+                  )}
+                </figcaption>
+              </>
+            ) : (
+              <p class="mt-4 text-sm leading-relaxed text-ink-500">
+                We are adding a guest review here shortly. Until then, the
+                reviews themselves are the better read
+                {testimonial.url ? (
+                  <>
+                    {' '}
+                    &mdash;{' '}
+                    <a
+                      href={testimonial.url}
+                      target="_blank"
+                      rel="noopener nofollow"
+                      class="text-ocean-800 underline decoration-sunset-300 underline-offset-4 transition-colors hover:text-sunset-600"
+                    >
+                      see them on {testimonial.source}</a>{'.'}
+                  </>
+                ) : (
+                  <>.</>
+                )}
+              </p>
+            )
+          }
+        </figure>
       </div>
 
       <div data-reveal class="relative">
@@ -323,7 +421,7 @@ import { url } from '../lib/link';
   <Section tight>
     <div
       data-reveal
-      class="grid gap-8 rounded-card bg-sand-100 p-8 sm:p-12 lg:grid-cols-[1.2fr_1fr] lg:items-center"
+      class="grid gap-8 rounded-card bg-sand-100 p-8 sm:p-12 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-12"
     >
       <div>
         <!-- text-sunset-700: this card is sand-100, where the eyebrow
@@ -350,19 +448,35 @@ import { url } from '../lib/link';
         </ul>
       </div>
 
-      <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
-        <a
-          href={url('/contact')}
-          class="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-ocean-800 px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-ocean-900"
-        >
-          Map and directions
-        </a>
-        <a
-          href={site.contact.phoneHref}
-          class="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-ocean-800 px-6 py-3.5 text-sm font-semibold text-ocean-800 transition-colors duration-200 hover:bg-ocean-800 hover:text-white"
-        >
-          {site.contact.phone}
-        </a>
+      {/*
+          The map itself, not just a button to a page that has one. It is the
+          same click-to-load widget /contact uses, so the Google payload and
+          its cookies still only arrive if the visitor asks for them.
+      */}
+      <div>
+        <MapEmbed aspect="aspect-[4/3] sm:aspect-[16/10]" />
+
+        <div class="mt-4 flex flex-col gap-3 sm:flex-row">
+          <a
+            href={site.location.mapsUrl}
+            target="_blank"
+            rel="noopener"
+            class="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-ocean-800 px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-ocean-900"
+          >
+            <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+              <path
+                d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5Z"
+              ></path>
+            </svg>
+            Directions
+          </a>
+          <a
+            href={site.contact.phoneHref}
+            class="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-ocean-800 px-6 py-3.5 text-sm font-semibold text-ocean-800 transition-colors duration-200 hover:bg-ocean-800 hover:text-white"
+          >
+            {site.contact.phone}
+          </a>
+        </div>
       </div>
     </div>
   </Section>

@@ -67,7 +67,7 @@ const SRC = path.join(ROOT, 'REFERENCES', 'EL KRIMPHOFF - PROMO VIDEO.mp4');
 const OUT_VIDEO = path.join(ROOT, 'public', 'media', 'hero-loop.mp4');
 const OUT_STILL = path.join(ROOT, 'src', 'assets', 'hero', 'hero-still.jpg');
 
-const WIDTH = 1280;
+const WIDTH = 1920;
 const FPS = 30;
 /** Overlap between consecutive clips. */
 const XFADE = 0.5;
@@ -79,6 +79,11 @@ const SEAM = 0.7;
  * 1280 and 1024 and compared 1:1 crops of the reef, which is the hardest part
  * of the frame: 37 visibly smears it, 33 costs 0.6 MB more than 35 for a
  * difference not visible behind the hero's scrim. 35 it is.
+ *
+ * Kept at 35 when WIDTH went to 1920 on 4 Dec 2026. CRF is a quality target,
+ * not a size target, so the same number at more pixels costs more bytes - the
+ * point of the change. The reef crops that drove the sweep hold up better at
+ * 1920/35 than they did at 1280/35, which is the whole reason to go up.
  */
 const CRF = 35;
 

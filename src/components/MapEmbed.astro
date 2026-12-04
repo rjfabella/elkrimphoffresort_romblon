@@ -1,0 +1,82 @@
+---
+/**
+ * Google Maps, behind a click-to-load facade.
+ *
+ * The iframe is ~1.5 MB of Google payload and sets Google's cookies the
+ * moment it exists, so nothing loads until the visitor asks for it. Until
+ * then the slot holds a styled panel naming the place - which is the thing
+ * most people wanted from the map anyway.
+ *
+ * Extracted from /contact on 4 Dec 2026, when the home page's "Finding us"
+ * strip needed the same widget. The script is a hoisted module script rather
+ * than `define:vars`, deliberately: `define:vars` emits a separate inline
+ * script per instance, so two maps on one page would declare the same `const`
+ * twice in global scope and throw. The embed URL rides on the element instead.
+ */
+import { site } from '../data/site';
+
+interface Props {
+  /** Tailwind aspect utilities for the map slot. */
+  aspect?: string;
+  class?: string;
+}
+
+const { aspect = 'aspect-[4/3]', class: className = '' } = Astro.props;
+---
+
+<div
+  data-map
+  data-map-src={site.location.mapsEmbedUrl}
+  class:list={[
+    'relative overflow-hidden rounded-card bg-ocean-900',
+    aspect,
+    className,
+  ]}
+>
+  <div
+    class="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_30%_30%,var(--color-ocean-700),var(--color-ocean-950))] p-6 text-center"
+  >
+    <div>
+      <svg viewBox="0 0 24 24" class="mx-auto h-12 w-12 fill-sunset-300" aria-hidden="true">
+        <path
+          d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5Z"
+        ></path>
+      </svg>
+      <p class="mt-4 font-display text-xl font-semibold text-white">{site.name}</p>
+      <p class="mt-1 text-sm text-sand-300">{site.location.short}</p>
+      <button
+        type="button"
+        data-map-load
+        class="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-ocean-950 transition-colors duration-200 hover:bg-sand-200"
+      >
+        Load the map
+      </button>
+      <p class="mt-3 text-xs text-sand-400">Loads Google Maps, which sets its own cookies</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  function initMaps() {
+    document.querySelectorAll<HTMLElement>('[data-map]').forEach((wrap) => {
+      if (wrap.dataset.init === '1') return;
+      wrap.dataset.init = '1';
+
+      const src = wrap.dataset.mapSrc;
+      if (!src) return;
+
+      wrap.querySelector('[data-map-load]')?.addEventListener('click', () => {
+        const iframe = document.createElement('iframe');
+        iframe.src = src;
+        iframe.title = 'Map showing El Krimphoff Resort, Romblon';
+        iframe.loading = 'lazy';
+        iframe.referrerPolicy = 'no-referrer-when-downgrade';
+        iframe.className = 'absolute inset-0 h-full w-full border-0';
+        wrap.replaceChildren(iframe);
+      });
+    });
+  }
+
+  initMaps();
+  document.addEventListener('astro:page-load', initMaps);
+</script>

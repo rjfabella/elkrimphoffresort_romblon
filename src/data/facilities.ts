@@ -61,9 +61,12 @@ export const facilities: Facility[] = [
     hoursISO: 'Mo-Su 08:00-20:00',
     description:
       'Coffee, cold drinks and a quiet corner to sit with them, from morning through to the evening.',
-    photoCategory: null,
+    links: [
+      { label: 'Message Seabean', url: 'https://www.facebook.com/SeabeanCoffeeHouse' },
+    ],
+    photoCategory: 'seabean',
     kind: 'dining',
-    note: 'PENDING: no photos and no contact details supplied. Renders as a text-only entry until the client sends 4-6 photos.',
+    note: 'RESOLVED 4 Dec 2026: four photos supplied (REFERENCES/.../Seabean Cafe) and curated into src/assets/photos/seabean, and the Facebook page supplied as the contact route. No phone of its own - the resort number reaches the front desk, not the counter, so the page links to Messenger instead of printing a number that would not be answered there.',
   },
   {
     slug: 'saltwater-spa',

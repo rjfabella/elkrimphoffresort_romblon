@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-24T15:17:50.875Z",
+  "generatedAt": "2026-12-04T09:31:11.887Z",
   "maxEdge": 2200,
   "quality": 80,
   "categories": {
@@ -122,6 +122,12 @@
       "04-information-5.jpg",
       "05-information-3.jpg",
       "06-information-6.jpg"
+    ],
+    "seabean": [
+      "01-drinks-by-the-sea.jpg",
+      "02-pastries-and-cold-drinks.jpg",
+      "03-blended-drinks-tray.jpg",
+      "04-coffee-in-the-window.jpg"
     ]
   }
 }

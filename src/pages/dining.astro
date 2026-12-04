@@ -4,17 +4,18 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Section from '../components/Section.astro';
 import PhotoGrid from '../components/PhotoGrid.astro';
-import PriceSheet from '../components/PriceSheet.astro';
+import MenuCarousel from '../components/MenuCarousel.astro';
 import Schema from '../components/Schema.astro';
 import { diningFacilities } from '../data/facilities';
 import { catering } from '../data/venues';
 import { getPhotos } from '../lib/photos';
 import { peso } from '../lib/format';
-import { restaurantSheet } from '../lib/sheets';
+import { site } from '../data/site';
 
 const bayside = diningFacilities.find((f) => f.slug === 'bayside-restaurant')!;
 const seabean = diningFacilities.find((f) => f.slug === 'seabean-coffee-house')!;
 const baysidePhotos = getPhotos('restaurant');
+const seabeanPhotos = getPhotos(seabean.photoCategory);
 
 /**
  * The curated restaurant set is ordered food-first (see prepare-photos.mjs):
@@ -190,29 +191,31 @@ import { url } from '../lib/link';
   </Section>
 
   <!-- THE MENU --------------------------------------------------------------
-       Generated from src/data/menu.ts and inlined, so every dish and price is
-       real text in the page rather than a picture of a menu. The same markup
-       is served from the .svg route for download and printing. -->
+       Generated from src/data/menu.ts, one card per section, so every dish and
+       price is real text in the page rather than a picture of a menu. The same
+       data is served from the .svg route for download and printing. -->
   <Section
     tone="white"
     id="menu"
     eyebrow="The menu"
     title="Everything we serve, and what it costs"
-    lead="Transcribed from the kitchen's own sheets. Save or print a copy to bring with you."
+    lead="Fourteen sections, transcribed from the kitchen's own sheets. Swipe through them, or save a copy to bring with you."
   >
-    <PriceSheet
-      svg={restaurantSheet('narrow', url('/brand/logo-sheet.png'))}
+    <MenuCarousel
       href="/menu/bayside-restaurant-menu.svg"
       filename="El-Krimphoff-Bayside-Restaurant-Menu.svg"
       label="Download the menu"
     />
   </Section>
 
-  <!-- SEABEAN COFFEE HOUSE -------------------------------------------------- -->
+  <!-- SEABEAN COFFEE HOUSE --------------------------------------------------
+       Photos arrived 4 Dec 2026. Before that this was a text-only panel; it
+       now runs copy beside a photo pair, so the second kitchen on the property
+       reads as a place rather than a footnote. -->
   <Section tone="white" tight id="seabean">
     <div
       data-reveal
-      class="grid items-center gap-8 rounded-card bg-palm-900 p-8 text-sand-100 sm:p-12 lg:grid-cols-[1fr_auto]"
+      class="grid gap-8 rounded-card bg-palm-900 p-8 text-sand-100 sm:p-12 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-12"
     >
       <div>
         <p class="eyebrow text-sunset-300">Coffee</p>
@@ -220,12 +223,56 @@ import { url } from '../lib/link';
         <p class="mt-4 max-w-xl text-base leading-relaxed text-sand-300">
           {seabean.description}
         </p>
+
+        <p
+          class="mt-6 inline-block rounded-full border border-white/20 px-5 py-2.5 text-sm font-medium text-white"
+        >
+          {seabean.hours}
+        </p>
+
+        {
+          seabean.links?.length && (
+            <div class="mt-6 flex flex-wrap gap-3">
+              {seabean.links.map((l) => (
+                <a
+                  href={l.url}
+                  target="_blank"
+                  rel="noopener"
+                  class="inline-flex items-center gap-2 rounded-full bg-sunset-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-sunset-700"
+                >
+                  {/* Messenger's lightning-bolt bubble. */}
+                  <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+                    <path d="M12 2C6.3 2 2 6.2 2 11.8c0 3.2 1.4 6 3.7 7.9v3.9l3.4-1.9c.9.3 1.9.4 2.9.4 5.7 0 10-4.2 10-9.8S17.7 2 12 2Zm1 13.2-2.6-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.4 5.8Z" />
+                  </svg>
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          )
+        }
       </div>
-      <p
-        class="shrink-0 rounded-full border border-white/20 px-5 py-2.5 text-sm font-medium text-white"
-      >
-        {seabean.hours}
-      </p>
+
+      {
+        seabeanPhotos.length > 0 && (
+          <div class="grid grid-cols-2 gap-3 sm:gap-4">
+            {seabeanPhotos.slice(0, 4).map((photo, i) => (
+              <Image
+                src={photo.src}
+                alt={`Seabean Coffee House at ${site.name}`}
+                widths={[300, 500, 700]}
+                sizes="(min-width: 1024px) 15rem, 45vw"
+                loading="lazy"
+                class:list={[
+                  'w-full rounded-xl object-cover',
+                  i % 3 === 0 ? 'aspect-[3/4]' : 'aspect-square',
+                  i === 1 && 'mt-6',
+                  i === 3 && 'mt-6',
+                ]}
+              />
+            ))}
+          </div>
+        )
+      }
     </div>
   </Section>
 

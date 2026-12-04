@@ -1,12 +1,16 @@
 # Client Prerequisites — Status & Outstanding Items
 
 Checked against **Agreement §III (Client Prerequisites)** and **§II (Scope of Work)**,
-using the material supplied in `REFERENCES/`. First compiled 24 Nov 2026, last updated 1 Dec 2026.
+using the material supplied in `REFERENCES/`. First compiled 24 Nov 2026, last updated 4 Dec 2026.
 
 > **Start Date confirmed as 26 Nov 2026** with the open items carved out in writing. Draft
-> presentation **6 Dec**, Final Date **9 Dec**. **Eight items below are still open** — each is
+> presentation **6 Dec**, Final Date **9 Dec**. **Six items below are still open** — each is
 > built as an honest placeholder, so none of them blocks the draft, but under §IV anything that
 > arrives late moves the Final Date day for day. Keep that acknowledged in writing (§X.2).
+>
+> **One correction already made:** the 5.0 Tripadvisor rating has been **removed** from the home
+> page, because it was never verified and may be 3.7. See note 2b — it goes back the moment
+> someone reads the real figure off the live listing.
 
 ---
 
@@ -14,8 +18,9 @@ using the material supplied in `REFERENCES/`. First compiled 24 Nov 2026, last u
 
 | § | Item | Status |
 |---|---|---|
-| III.2 | Photos — 155 files, ~30 MP, covering rooms, restaurant, spa, pool, function halls, property | ✅ Excellent quality |
+| III.2 | Photos — 155 files, ~30 MP, covering rooms, restaurant, spa, pool, function halls, property; plus 4 Seabean Cafe photos (4 Dec) | ✅ Excellent quality |
 | III.3 | Promo video (905 MB MP4) | ✅ Received — needs a hosting decision, see note 10 |
+| III.4 | Booking platform links — all six (Agoda, Booking.com, Expedia, Hotels.com, Trip.com, Airbnb) | ✅ Complete as of 4 Dec — one query on the Airbnb domain, see note 5 |
 | III.5 | Room name, capacity, size, rate, description (4 room types) | ⚠️ Partial — see note 4 |
 | III.6 | Restaurant hours, cuisine, 16 dish photographs, and the full menu with prices | ✅ Complete |
 | III.7 | Contact number (single, confirmed 1 Dec), Facebook, Instagram | ⚠️ Partial — email and Google Business Profile still missing, see notes 6, 7 |
@@ -61,15 +66,39 @@ touch icon, the price-sheet logo and the social share cards — all from `Logo_N
 - A **transparent** version of the mark would let us drop the keying step. Not blocking: the
   pipeline keys the white out reliably.
 
-### 2b. Tripadvisor listing URL *(new, 26 Nov — not met)*
-The home page now shows a **5.0 Tripadvisor rating** in the welcome stat row, on the Developer's
-instruction. Two things are needed to stand it up:
-- The **Tripadvisor listing URL**, so the figure links to its source. An unlinked rating is just a
-  claim; a linked one is evidence, and visitors do check.
-- Confirmation that **5.0 is the current score**. Ratings move. If it slips and the site still says
-  5.0, that is a misrepresentation on the client's own website, so it needs an owner.
+### 2b. Tripadvisor — listing URL, score, and a review to quote *(26 Nov — partly met 4 Dec)*
 
-Until the URL arrives the figure is displayed unlinked.
+**The listing URL is found.** It is in `src/data/site.ts` as `testimonial.url`:
+`tripadvisor.com/Hotel_Review-g2154777-d7235087-Reviews-El_Krimphoff_Resort-Romblon_Romblon_Island_Visayas.html`
+Please confirm this is the resort's own listing and not a duplicate.
+
+**⚠️ The 5.0 was removed on 4 Dec 2026. The score still needs verifying.**
+The home page showed a **5.0 Tripadvisor rating**, added on the Developer's instruction and never
+checked against the listing. A web search on 4 Dec 2026 indicated the live listing shows **3.7
+from three reviews**. That could not be confirmed: Tripadvisor serves the page behind a DataDome
+bot check, which returns 403 to any automated fetch and which we will not work around.
+
+It was taken down rather than left standing, on the owner's instruction, because the risk had
+just gone up: the page now *links* to the listing, so a guest is one click from the real number
+and a stale 5.0 would have the site contradicting itself in public. The stat row shows the
+opening rate in its place.
+
+**Someone still has to open the listing in an ordinary browser and read the number off it.**
+Then, client's call:
+1. it really is 5.0 → set it back and we are where we started;
+2. it is 3.7 → set 3.7, and the stars fill to match;
+3. three reviews is too thin to headline either way → leave the number off and let the guest's
+   own words carry it, which is arguably the better page regardless.
+
+Restoring is one value: `testimonial.rating` in `src/data/site.ts`. The stat cell and its stars
+come back on their own.
+
+**A review to quote is still needed.** The home page has a Tripadvisor quote block built — logo,
+layout, attribution line, link — and it renders an honest placeholder because
+`testimonial.quote` in `src/data/site.ts` is `null`. Please paste **the review text, the
+reviewer's display name as Tripadvisor shows it, and the date**, and it goes live as a one-line
+change. Nothing plausible has been written in as a stand-in: a review with a guest's name on it,
+on the resort's own website, has to be one a guest actually wrote.
 
 ### 3. ~~Restaurant menu~~ ✅ RESOLVED 26 Nov
 
@@ -98,14 +127,26 @@ size and rate only. Needed per room type (Standard, Double, Family Suite, Deluxe
 Also to confirm: the **Family Suite** is listed at **20 sqm for up to 6 pax at ₱2,200** — the same
 rate as the 25 sqm Double Room, and smaller. Please confirm both the size and the price are correct.
 
-### 5. Missing booking platform links *(§II.2, §III.4 — partially met)*
-Supplied: Agoda, Booking.com, Expedia.
-Missing: **Hotels.com, Trip.com, Airbnb** — all three are named in the agreement scope. Please send
-the live listing URLs, or confirm the resort is not listed on them so they are left off the hub.
+### 5. ~~Missing booking platform links~~ ✅ RESOLVED 4 Dec 2026
+All six platforms named in the agreement scope are now live on the hub: Agoda, Booking.com and
+Expedia (supplied 24 Nov) plus **Hotels.com, Trip.com and Airbnb** (supplied 4 Dec). Nothing on
+`/book` renders as a "listing link coming soon" placeholder any more. **§II.2 / §III.4 are met.**
 
-Note: the three links supplied are deep links carrying session IDs and fixed check-in dates
-(e.g. the Agoda link is pinned to 30 Jan 2027). We will replace them with the clean canonical
-listing URLs so guests land on live availability — please confirm that is acceptable.
+Each button also carries a platform chip. The chips are two-letter monograms in the platform's
+brand colour, **not** the platforms' own logos: those are registered marks whose guidelines
+govern colour, clear space and minimum size, and we hold none of the official SVGs. Redrawing
+six logos by eye would be both a guess and a licensing problem. If the client wants the real
+marks, send the official assets and they are a drop-in swap.
+
+Two notes on the links themselves:
+- The first three were deep links carrying session IDs and fixed check-in dates (the Agoda one
+  was pinned to 30 Jan 2027). They were reduced to clean canonical listing URLs so guests land
+  on live availability.
+- **The Airbnb link needs a decision.** It was supplied as `airbnb.co.in/rooms/19831930` —
+  Airbnb's *India* domain. It is kept verbatim because it is the client's own link and resolves
+  to the right listing, but `www.airbnb.com/rooms/19831930` is the neutral canonical for the
+  same room and is the better default for a resort whose guests are not mostly Indian. One-word
+  answer either way and we will set it.
 
 ### 6. Google Business Profile link *(§II.9, §III.7 — not met)*
 Needed to link the site to the profile and to add it to the structured data. If no profile exists
@@ -172,10 +213,10 @@ Two corrections from the client, both now live:
 
 | Item | Note |
 |---|---|
-| Seabean Coffee House | Listed in the business details with hours, but has **no photos** and no contact details. Send 4–6 photos or it will be a text-only entry. |
+| ~~Seabean Coffee House~~ | ✅ **Resolved 4 Dec 2026.** Four photos supplied and curated into `src/assets/photos/seabean`; the Facebook page (`facebook.com/SeabeanCoffeeHouse`) supplied as the contact route. `/dining` now runs copy, hours and a *Message Seabean* button beside a four-photo grid, the home page tile has a real photograph, and the gallery's dining group carries them. Four is enough; two more wide shots of the room itself would round it out. |
 | Pool photos | Folder contains `Pool 2–5` only — `Pool 1` appears to be missing, and 4 photos is thin for a headline amenity. |
 | Rooftop terrace | Named in scope §II.6 but not identified in any photo folder. Which photos show it? |
-| Testimonials | 3–5 short guest quotes (with first name + country) would significantly lift the homepage. Can be pulled from existing Agoda/Booking reviews with permission. |
+| Testimonials | The home page now has **one** quote slot, built and waiting on text — see note 2b. 3–5 more would lift the page further; they can be pulled from existing Agoda/Booking/Tripadvisor reviews with permission. Send them verbatim with the reviewer's display name, not paraphrased. |
 | Staff / owner photo + short story | The "about the resort" section is much stronger with a face and a founding story. Optional. |
 | Activities | Scope §II.1 includes "Amenities & **Activities**". Are there island hopping, diving, kayaking, tours or transfers to list, with prices? |
 
@@ -183,13 +224,15 @@ Two corrections from the client, both now live:
 
 ## Suggested message to the Client
 
-*Rewritten 1 Dec 2026. The build is underway, the draft is on 6 Dec, so this is now a list of
-what is still missing rather than a request to start.*
+*Rewritten 1 Dec 2026, updated 4 Dec after the booking links and the Seabean photos arrived.
+The build is underway, the draft is on 6 Dec, so this is a list of what is still missing rather
+than a request to start.*
 
 > Hi Kristel — the site is coming along well. The menu and spa price list you sent on 26 Nov are
-> both built and look great, and the address and the spelling are both settled. Thank you.
+> both built and look great, the address and the spelling are both settled, and the three
+> booking links and the Seabean photos you sent today are already live. Thank you.
 >
-> **I'm presenting the draft on Sunday 6 Dec.** Eight things are still open. Everything below
+> **I'm presenting the draft on Sunday 6 Dec.** Six things are still open. Everything below
 > is already on the site as a placeholder, so nothing is blocked — but each one is a real gap a
 > guest would notice, and under Section IV anything that arrives after the draft moves the final
 > date day for day.
@@ -212,17 +255,29 @@ what is still missing rather than a request to start.*
 >    beautifully — header, favicons, share images are all rebuilt from it. But it's a photo-type
 >    file, so it can't be printed large or put on signage without going soft. If no vector exists,
 >    I can trace one; it's about half a day and I'd quote it separately.
-> 2. **Your Tripadvisor listing link**, and confirmation that **5.0 is still the current score.**
->    The home page shows that rating; right now it's an unlinked claim, and a linked one is
->    evidence. If the score moves, the website needs to move with it.
+> 2. **Tripadvisor — a review I can quote, and a check on the score.** The home page now has a
+>    space for a guest review, with the Tripadvisor logo and a link through to your listing. It's
+>    sitting empty because I won't write a review and put a guest's name on it — please copy me
+>    **the review itself, the reviewer's name as it appears, and the date**, and I'll drop it in.
+>    *And one number I've taken down for now.* The page used to show a Tripadvisor score of
+>    **5.0**. When I went looking for your listing I saw an indication it's actually **3.7 from
+>    three reviews**, and I couldn't confirm it either way — Tripadvisor blocks automated access.
+>    I've removed the number rather than leave it up, because the page now links straight to your
+>    listing and I don't want a guest clicking through to a different figure. **Could you open
+>    your listing and tell me what it actually says?** If it's 5.0 I'll put it straight back. If
+>    it's 3.7, we can show that honestly — or leave the number off and lead with a guest's words
+>    instead, which with only three reviews may read better anyway.
 > 3. **Per room — bed configuration and what's included.** For each of the four room types: the
 >    beds (e.g. one queen, or two doubles), what's in the room (aircon, hot shower, WiFi, TV,
 >    towels, toiletries, fridge, balcony), whether the rate is per night, and whether breakfast
 >    is included. Any extra-person charge or holiday rate too.
 >    *Also worth a second look:* the **Family Suite** shows 20 sqm for 6 guests at ₱2,200 —
 >    smaller than the Double Room at the same price. Is that right?
-> 4. **Booking links for Hotels.com, Trip.com and Airbnb** — or just tell me you're not listed
->    there and I'll leave them off rather than show dead buttons.
+> 4. **One small thing on the Airbnb link.** All six booking platforms are live now, thank you —
+>    no more "coming soon" buttons. The Airbnb link you sent is the **airbnb.co.in** address,
+>    which is Airbnb's India site. It works, so I've left it exactly as you sent it, but
+>    **airbnb.com** is the neutral version of the same listing and is probably the better one for
+>    guests coming from anywhere else. Say the word and I'll switch it.
 >    *Note:* the Agoda, Booking.com and Expedia links you sent are deep links with session IDs and
 >    a fixed check-in date (the Agoda one is pinned to 30 Jan 2027). I'm replacing them with the
 >    plain listing URLs so guests land on live availability — let me know if you'd rather not.
@@ -240,10 +295,11 @@ what is still missing rather than a request to start.*
 >    background music licensed for online use — otherwise YouTube may mute it and we should swap
 >    the audio.
 >
-> If you can get me the room details (3) and the booking links (4) before the weekend, those are
-> the two that change the draft most.
+> If you can get me the room details (3) and the Tripadvisor review and score (2) before the
+> weekend, those are the two that change the draft most.
 
 **Already closed, for the record:** the KRIMPHOFF spelling and the domain (24 Nov); the restaurant
 menu and spa price list, including the duplicate pizza line and the three spelling corrections
 (26 Nov); the Barangay Lonos address and the confirmation that it carries no street line (26 Nov);
-the single contact number and the spa's Thursday closure (1 Dec).
+the single contact number and the spa's Thursday closure (1 Dec); the Hotels.com, Trip.com and
+Airbnb listing links, and the Seabean Coffee House photos and Facebook page (4 Dec).

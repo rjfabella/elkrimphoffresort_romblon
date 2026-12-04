@@ -81,7 +81,10 @@ Mobile is the primary target: 375 px baseline, 44 px tap targets, and a sticky
 
 `scripts/prepare-video.mjs` cuts the home hero loop from the 905 MB promo video: four
 clips of the resort — aerial approach, entrance gate, over the rooms, coast aerial —
-joined with crossfades, at **8.37 s / 1.83 MB**, silent, 1280×720, CRF 35.
+joined with crossfades, at **8.37 s / 4.03 MB**, silent, 1920×1080, CRF 35.
+That is the source's native resolution; the promo master is 1080p60, so there is no more
+detail to be had. It was 1280×720 / 1.83 MB until 4 Dec 2026 — CRF stayed at 35, so the
+extra pixels cost the extra bytes.
 
 The loop point is hidden by crossfading the tail back over the head, so playback ends
 exactly where the tail began and wraps with no visible join. The clip order puts that
@@ -106,8 +109,14 @@ visitors get the still and nothing else downloads.
 Two stages, on purpose:
 
 1. `scripts/prepare-photos.mjs` turns 30 MP originals (10–17 MB each) into 2200 px
-   intermediates at ~300 KB. 983 MB → 29 MB, committed.
+   intermediates at ~300 KB. 1,070 MB → 31 MB, committed.
 2. Astro's `<Image>` generates responsive WebP at build time from those intermediates.
+
+Each source folder picks its photos one of three ways: `pick` by the trailing number in
+the filename (the photographer's set), `pickFiles` by exact filename with an output slug
+(the Seabean Cafe folder came off Facebook and its filenames are upload IDs with no
+number to address), or `cap` as a plain fallback. Order is curation order — the first
+entry becomes the category hero.
 
 Never commit anything from `REFERENCES/`.
 
@@ -140,17 +149,35 @@ under the repo subpath.
 
 ## Outstanding client content
 
-Eight items under Agreement §III are still open — the logo in vector, the Tripadvisor
-listing URL, room bed configurations and inclusions, three booking links, the Google
-Business Profile, an inquiry email, house rules and the YouTube link.
+Six items under Agreement §III are still open — the logo in vector, a **guest review to
+quote** and a **verified Tripadvisor score**, room bed configurations and inclusions, the
+Google Business Profile, an inquiry email, house rules and the YouTube link.
 
 Every one of them renders as an honest placeholder rather than invented content, and each
-is a one-line swap in `src/data/`.
+is a one-line swap in `src/data/`. The home page's Tripadvisor quote is the newest of
+them: the block, the logo and the link to the listing are built, and `testimonial.quote`
+in `src/data/site.ts` is `null` until a real review is pasted in. It is deliberately not
+pre-filled — a review attributed to a named guest on the resort's own site has to be one
+a guest actually wrote.
 
-Three earlier gaps are closed: the restaurant menu and spa price list arrived on 26 Nov and
-are built (§II.4 met), and the brand spelling and the address are both confirmed. See
-**[docs/CLIENT-PREREQUISITE-GAPS.md](docs/CLIENT-PREREQUISITE-GAPS.md)** for the full list
-and a ready-to-send message.
+Closed since: the restaurant menu and spa price list arrived 26 Nov and are built (§II.4
+met); the brand spelling and the address are confirmed; the **last three booking links**
+(Hotels.com, Trip.com, Airbnb) arrived 4 Dec, so nothing on the booking hub is a dead
+button any more; and **Seabean Coffee House** has photos and a contact route as of 4 Dec.
+
+**The Tripadvisor rating has been taken off the page.** It stated **5.0**, added on the
+Developer's instruction and never verified against the listing; a search on 4 Dec 2026
+suggested the live figure is nearer **3.7 from three reviews**, and the listing could not
+be read to confirm either way because Tripadvisor serves it behind a DataDome bot check.
+Since the page now links through to that listing, a stale score would have had the site
+contradicting itself one click later, so it was removed on the owner's instruction.
+
+The stat row shows the opening rate in its place. To put a score back, read it off the
+live listing and set `testimonial.rating` in `src/data/site.ts` — the cell returns on its
+own, with the stars filled to match.
+
+See **[docs/CLIENT-PREREQUISITE-GAPS.md](docs/CLIENT-PREREQUISITE-GAPS.md)** for the full
+list and a ready-to-send message.
 
 ## Phase 2
 

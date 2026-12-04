@@ -54,6 +54,7 @@ import { url, routePath } from '../lib/link';
           nav.map((item) => (
             <a
               href={url(item.href)}
+              data-nav-href={item.href}
               aria-current={isActive(item.href) ? 'page' : undefined}
               class="nav-link relative rounded-full px-3.5 py-2 text-sm font-medium text-[var(--brand-fg)] transition-colors hover:text-[var(--brand-accent)] aria-[current=page]:text-[var(--brand-accent)]"
             >
@@ -111,6 +112,7 @@ import { url, routePath } from '../lib/link';
           nav.map((item, i) => (
             <a
               href={url(item.href)}
+              data-nav-href={item.href}
               data-menu-item
               style={`--i:${i}`}
               aria-current={isActive(item.href) ? 'page' : undefined}
@@ -247,6 +249,38 @@ import { url, routePath } from '../lib/link';
 </style>
 
 <script>
+  /**
+   * Re-marks the active nav link on every navigation.
+   *
+   * The header carries `transition:persist`, so the ClientRouter reuses this
+   * DOM across navigations instead of swapping in the new page's copy. That is
+   * what keeps the bar from flashing - but it also means the `aria-current`
+   * Astro rendered at build time is whichever page the visitor happened to
+   * load FIRST, frozen for the rest of the session. Land on /rooms, click
+   * Dining, and "Rooms" stayed lit while Dining did not: the highlight pointed
+   * at the wrong page, and for a screen reader `aria-current="page"` actively
+   * lied about where the user was.
+   *
+   * So the mark is recomputed from the real pathname rather than trusted from
+   * the server render. `data-nav-href` carries the clean route, because the
+   * rendered href has BASE_URL on the front of it.
+   */
+  function syncActiveNav() {
+    const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+    let path = document.location.pathname;
+    if (base && path.startsWith(base)) path = path.slice(base.length);
+    path = path.replace(/\/$/, '') || '/';
+
+    document
+      .querySelectorAll<HTMLAnchorElement>('#site-header [data-nav-href]')
+      .forEach((link) => {
+        const href = link.dataset.navHref ?? '';
+        const active = path === href || path.startsWith(href + '/');
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+  }
+
   function initHeader() {
     const header = document.getElementById('site-header');
     const toggle = document.getElementById('menu-toggle');
@@ -309,5 +343,14 @@ import { url, routePath } from '../lib/link';
   }
 
   initHeader();
-  document.addEventListener('astro:page-load', initHeader);
+  syncActiveNav();
+  document.addEventListener('astro:page-load', () => {
+    initHeader();
+    syncActiveNav();
+  });
+  /*
+   * Also on after-swap: it fires before the new page is painted, so the
+   * highlight moves with the content instead of one frame behind it.
+   */
+  document.addEventListener('astro:after-swap', syncActiveNav);
 </script>
