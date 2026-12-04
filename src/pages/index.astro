@@ -10,8 +10,9 @@ import MapEmbed from '../components/MapEmbed.astro';
 import { rooms, rateFrom } from '../data/rooms';
 import { venues, catering } from '../data/venues';
 import { facilities } from '../data/facilities';
-import { site, testimonial } from '../data/site';
+import { site, testimonial, googleRating } from '../data/site';
 import tripadvisorLogo from '../assets/brand/logo-tripadvisor.png';
+import googleLogo from '../assets/brand/logo-google.webp';
 import { getPhotos, pick } from '../lib/photos';
 import { peso } from '../lib/format';
 
@@ -67,58 +68,100 @@ import { url } from '../lib/link';
         </p>
 
         {/*
-            Two cells. It was three until 4 Dec 2026: "Sunsets / World-class"
-            came out to make room for the Tripadvisor quote below, being the
-            only one of the three that was an adjective rather than a fact,
-            which is the job a guest's own words do better.
+            Three cells: a score, a price, an opening hour. All three are
+            facts. It was two until 4 Dec 2026, and before that three with
+            "Sunsets / World-class" in front - an adjective, which is the job
+            a guest's own words do better and which the quote below now does.
 
-            The first cell is the Tripadvisor score when - and only when -
-            someone has verified it. Until then it is the opening rate, which
-            is a fact we hold ourselves. See `rating` in src/data/site.ts for
-            why the 5.0 that used to sit here was removed; restoring it is one
-            value in that file and this cell comes back.
+            The first cell is the Google rating, which is the one aggregate
+            score we have actually read off the platform (owner's screenshot
+            of the review panel, 4 Dec 2026). The Tripadvisor overall score
+            is NOT here: it is unverified and null, and when it is confirmed
+            it belongs beside the Tripadvisor quote card below, with the
+            brand it came from, not stacked against Google's in one row.
+            See `googleRating` and `testimonial` in src/data/site.ts.
 
-            items-start keeps both LABELS on one line, which is what the eye
-            tracks across a stat row. Aligning bottoms instead lets the star
-            row shove the first cell out of step with the second.
+            items-start keeps all three LABELS on one line, which is what the
+            eye tracks across a stat row. Aligning bottoms instead lets the
+            star row shove the other cells out of step.
         */}
-        <dl class="mt-9 grid grid-cols-2 items-start gap-4 border-t border-sand-200 pt-7">
-          {
-            testimonial.rating !== null ? (
-              <div>
-                <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">
-                  {testimonial.source}
-                </dt>
-                <dd class="mt-1.5 font-display text-2xl font-semibold leading-tight text-ocean-900 sm:text-3xl">
-                  {testimonial.rating.toFixed(1)}
-                  <span class="sr-only">out of 5</span>
-                  <span class="mt-1 flex gap-0.5 text-sunset-600" aria-hidden="true">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <svg
-                        viewBox="0 0 20 20"
-                        class:list={[
-                          'h-3 w-3',
-                          i < Math.round(testimonial.rating!) ? 'fill-current' : 'fill-sand-300',
-                        ]}
-                      >
+        <dl
+          class="mt-9 grid grid-cols-2 items-start gap-4 border-t border-sand-200 pt-7 sm:grid-cols-3"
+        >
+          <div>
+            <dt
+              class="flex items-center gap-1.5 text-xs uppercase tracking-[0.15em] text-ink-500"
+            >
+              <Image
+                src={googleLogo}
+                alt=""
+                widths={[16, 32]}
+                sizes="1rem"
+                loading="lazy"
+                class="h-4 w-4 shrink-0"
+              />
+              {googleRating.source}
+            </dt>
+            <dd
+              class="mt-1.5 font-display text-2xl font-semibold leading-tight text-ocean-900 sm:text-3xl"
+            >
+              {googleRating.score.toFixed(1)}
+              <span class="sr-only">
+                out of 5, from {googleRating.count} reviews, as of {googleRating.asOf}
+              </span>
+              {/*
+                  4.4 is not a whole number of stars, so the row is drawn
+                  twice: a grey set underneath and a gold set on top, clipped
+                  to score/5 of the width. The two rows MUST be gap-0 and the
+                  clipped row MUST carry the full five-star width (w-[4.375rem]
+                  = 5 x h-3.5), or the percentage stops mapping linearly to
+                  the score - with gaps in the track, 88% of the width is not
+                  4.4 stars, and the overlay would silently round the rating
+                  up. The star glyph has its own margin inside the 20x20 box,
+                  so gap-0 still reads as five separate stars.
+              */}
+              <span
+                class="relative mt-1 block h-3.5 w-[4.375rem]"
+                aria-hidden="true"
+              >
+                <span class="absolute inset-0 flex text-sand-300">
+                  {Array.from({ length: 5 }).map(() => (
+                    <svg viewBox="0 0 20 20" class="h-3.5 w-3.5 shrink-0 fill-current">
+                      <path d="M10 1.6l2.5 5.3 5.5.8-4 4.1.9 5.8L10 14.9l-4.9 2.7.9-5.8-4-4.1 5.5-.8z" />
+                    </svg>
+                  ))}
+                </span>
+                <span
+                  class="absolute inset-y-0 left-0 overflow-hidden"
+                  style={`width:${(googleRating.score / 5) * 100}%`}
+                >
+                  <span class="flex h-full w-[4.375rem] text-sunset-600">
+                    {Array.from({ length: 5 }).map(() => (
+                      <svg viewBox="0 0 20 20" class="h-3.5 w-3.5 shrink-0 fill-current">
                         <path d="M10 1.6l2.5 5.3 5.5.8-4 4.1.9 5.8L10 14.9l-4.9 2.7.9-5.8-4-4.1 5.5-.8z" />
                       </svg>
                     ))}
                   </span>
-                </dd>
-              </div>
-            ) : (
-              <div>
-                <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">Rooms from</dt>
-                <dd class="mt-1.5 font-display text-2xl font-semibold leading-tight text-ocean-900 sm:text-3xl">
-                  {peso(rateFrom)}
-                </dd>
-              </div>
-            )
-          }
+                </span>
+              </span>
+              <span class="mt-1.5 block text-xs font-normal text-ink-500">
+                {googleRating.count} reviews
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">Rooms from</dt>
+            <dd
+              class="mt-1.5 font-display text-2xl font-semibold leading-tight text-ocean-900 sm:text-3xl"
+            >
+              {peso(rateFrom)}
+            </dd>
+          </div>
           <div>
             <dt class="text-xs uppercase tracking-[0.15em] text-ink-500">Front desk</dt>
-            <dd class="mt-1.5 font-display text-2xl font-semibold leading-tight text-ocean-900 sm:text-3xl">
+            <dd
+              class="mt-1.5 font-display text-2xl font-semibold leading-tight text-ocean-900 sm:text-3xl"
+            >
               24h
             </dd>
           </div>
@@ -147,20 +190,65 @@ import { url } from '../lib/link';
               <p class="font-display text-sm font-semibold text-ocean-950">
                 {testimonial.source}
               </p>
-              <p class="text-xs text-ink-500">What guests say</p>
+              {/*
+                  The source's own overall score, next to the source's own
+                  mark - the only place it cannot be mistaken for Google's.
+                  Null today and so not rendered at all; see `rating` in
+                  src/data/site.ts for why, and set that one value to bring
+                  this line back.
+              */}
+              <p class="text-xs text-ink-500">
+                {
+                  testimonial.rating !== null
+                    ? `${testimonial.rating.toFixed(1)} out of 5`
+                    : 'What guests say'
+                }
+              </p>
             </div>
           </div>
 
           {
             testimonial.quote ? (
               <>
-                <blockquote class="mt-4">
+                {testimonial.quoteRating !== null && (
+                  <p class="mt-4 flex items-center gap-1" aria-hidden="true">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <span
+                        class="h-3.5 w-3.5 rounded-full"
+                        /*
+                         * Tripadvisor marks a rating in filled circles, not
+                         * stars, so these are circles.
+                         *
+                         * The green is NOT the logo's #34e0a1. That colour is
+                         * made to sit on Tripadvisor's own white chrome and
+                         * comes out at 1.65:1 on this card - a filled shape
+                         * nobody can see. #008c5a is the same hue family at
+                         * 4.15:1, which clears the 3:1 that non-text content
+                         * needs. Empty bubbles are sand-300.
+                         */
+                        style={`background:${
+                          i < Math.round(testimonial.quoteRating!) ? '#008c5a' : '#C9C0B2'
+                        }`}
+                      />
+                    ))}
+                  </p>
+                )}
+                <blockquote class="mt-3">
                   <p class="font-display text-lg leading-relaxed text-ocean-900 sm:text-xl">
                     &ldquo;{testimonial.quote}&rdquo;
                   </p>
                 </blockquote>
                 <figcaption class="mt-4 text-sm text-ink-500">
-                  {testimonial.author}
+                  {testimonial.quoteRating !== null && (
+                    <span class="sr-only">
+                      Rated {testimonial.quoteRating} out of 5.{' '}
+                    </span>
+                  )}
+                  <span class="font-medium text-ink-700">{testimonial.author}</span>{
+                    /* Braces hug the tag: a newline between them is rendered
+                       text, which put a space before the comma. */
+                    testimonial.authorLocation && <span>, {testimonial.authorLocation}</span>
+                  }
                   {testimonial.date && <span> &middot; {testimonial.date}</span>}
                   {testimonial.url && (
                     <>

@@ -11,6 +11,13 @@ import { readableOn } from '../lib/contrast';
 
 interface Props {
   /** Optional per-room deep link, used on room detail pages. */
+  /**
+   * Both props are currently unexercised: /book is the only caller left
+   * since the room pages handed off to it on 4 Dec 2026, and it passes
+   * neither. They are kept because a room-specific variant is a likely
+   * thing to want back, but nothing is testing them - check them before
+   * relying on either.
+   */
   roomName?: string;
   compact?: boolean;
 }

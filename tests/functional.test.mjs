@@ -29,7 +29,14 @@
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { site, bookingChannels, liveBookingChannels, nav } from '../src/data/site.ts';
+import {
+  site,
+  bookingChannels,
+  liveBookingChannels,
+  nav,
+  googleRating,
+  testimonial,
+} from '../src/data/site.ts';
 import { rooms } from '../src/data/rooms.ts';
 import { venues, catering } from '../src/data/venues.ts';
 import { facilities } from '../src/data/facilities.ts';
@@ -99,6 +106,21 @@ const attrOf = (tag, name) =>
   (tag.match(new RegExp(`\\b${name}="([^"]*)"`, 'i')) ?? [])[1];
 
 const hrefsOf = (html) => [...html.matchAll(/\bhref="([^"]*)"/g)].map((m) => m[1]);
+
+/**
+ * The page's own content, without the header and footer.
+ *
+ * The footer carries a link list of every live booking channel on every
+ * route, deliberately. An assertion about where the booking channels do and
+ * do not appear has to be made inside <main>, or it finds the footer and
+ * passes - or fails - for the wrong reason.
+ */
+const mainOf = (html) => {
+  const open = html.indexOf('<main');
+  const close = html.lastIndexOf('</main>');
+  if (open === -1 || close === -1) return '';
+  return html.slice(open, close);
+};
 const titleOf = (html) => (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) ?? [])[1]?.trim();
 
 const metaOf = (html, name) =>
@@ -347,6 +369,51 @@ describe('D. Booking hub', () => {
         `/rooms/${room.slug} has no booking route`,
       );
     }
+  });
+
+  /*
+   * The channel grid lives on /book and nowhere else. /rooms and the room
+   * detail pages each carried their own copy until 4 Dec 2026: a listing URL
+   * that changed had to be right in three places, and a guest who had just
+   * picked a room got a menu of platforms instead of a next step. They hand
+   * off to /book now, and this keeps it that way. Scoped to <main>, because
+   * the footer's link list is a separate thing and stays.
+   */
+  test('only /book carries the channel grid', async () => {
+    const offenders = [];
+    for (const route of ['/rooms', ...rooms.map((r) => `/rooms/${r.slug}`)]) {
+      const { body } = await get(route);
+      const main = mainOf(body);
+      for (const c of liveBookingChannels) {
+        if (c.id === 'direct') continue;
+        if (main.includes(c.url)) offenders.push(`${route}: ${c.name}`);
+      }
+      assert.ok(
+        hrefsOf(main).map(toRoute).includes('/book'),
+        `${route} drops the channel grid but does not link to /book`,
+      );
+    }
+    assert.deepEqual(offenders, [], `A channel is linked outside /book: ${offenders.join('; ')}`);
+  });
+
+  /*
+   * Every listing resolves on any of its brand's country domains, so a wrong
+   * one fails silently - it just shows the guest the wrong storefront and the
+   * wrong currency first. Two are allowed: the brand's global .com, and its
+   * Philippine storefront, which is the right default for a Philippine resort
+   * (expedia.com.ph and ph.hotels.com are both deliberate). A THIRD country is
+   * not: the Airbnb link arrived as airbnb.co.in - India - and was switched to
+   * www.airbnb.com on 4 Dec 2026. This stops it drifting back.
+   */
+  test('booking links use a global or Philippine domain, not a third country', async () => {
+    const offenders = [];
+    for (const c of liveBookingChannels) {
+      if (c.id === 'direct') continue;
+      const host = new URL(c.url).hostname;
+      const ok = host.endsWith('.com') || host.endsWith('.com.ph') || host.endsWith('.ph');
+      if (!ok) offenders.push(`${c.name}: ${host}`);
+    }
+    assert.deepEqual(offenders, [], `Wrong-country booking domain: ${offenders.join('; ')}`);
   });
 });
 
@@ -636,5 +703,60 @@ describe('J. Honest placeholders for outstanding client content', () => {
         'a Google Business Profile is claimed in sameAs but none is configured',
       );
     }
+  });
+
+  /*
+   * The home page prints the Google rating. A score with no review count, or
+   * a count that has drifted from the data module, is the kind of number a
+   * guest checks against the platform in one tap - so it is asserted against
+   * src/data/site.ts rather than against a string typed in here.
+   */
+  test('the Google rating on the home page matches the data', async () => {
+    const { body } = await get('/');
+    const text = visible(body);
+    assert.ok(
+      text.includes(googleRating.score.toFixed(1)),
+      `the home page does not print the Google score ${googleRating.score.toFixed(1)}`,
+    );
+    assert.ok(
+      text.includes(`${googleRating.count} reviews`),
+      `the home page does not print "${googleRating.count} reviews"`,
+    );
+  });
+
+  /*
+   * Google's structured-data guidelines forbid a site marking up ratings it
+   * collected elsewhere, or ratings about itself, as its own aggregateRating.
+   * The figure is display-only; this fails the moment somebody is tempted to
+   * "add it to the schema for the stars in search".
+   */
+  test('no aggregate rating is claimed in the schema', async () => {
+    const { body } = await get('/');
+    const blocks = jsonLdOf(body).flatMap((b) => (Array.isArray(b) ? b : [b]));
+    for (const block of blocks) {
+      assert.ok(
+        !('aggregateRating' in block),
+        `${block['@type']} claims an aggregateRating; ratings here are third-party and display-only`,
+      );
+    }
+  });
+
+  /*
+   * One guest's five bubbles are not the resort's average. The quote block
+   * renders `quoteRating`; the overall `rating` is null until verified, and
+   * must not reappear as a score anywhere while it is.
+   */
+  test('an unverified overall score is not printed', async () => {
+    if (testimonial.rating !== null) return;
+    const homeText = visible((await get('/')).body);
+    const at = homeText.indexOf(testimonial.source);
+    assert.notEqual(at, -1, `the home page never names ${testimonial.source}`);
+    // A regex LITERAL, not one built from a template string: `\d` inside a
+    // template literal is just `d`, which silently turns this assertion into
+    // one that can never fail.
+    assert.ok(
+      !/\d\.\d out of 5/.test(homeText.slice(at, at + 80)),
+      `an overall ${testimonial.source} score is printed but none is verified`,
+    );
   });
 });

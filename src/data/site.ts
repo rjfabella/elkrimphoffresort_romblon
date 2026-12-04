@@ -137,8 +137,17 @@ export interface Testimonial {
   rating: number | null;
   /** The review, verbatim. Null until a real one is supplied. */
   quote: string | null;
+  /**
+   * The star rating THIS REVIEWER gave, out of 5 - not the resort's overall
+   * score. The two are different numbers and must not be conflated: one
+   * guest's five bubbles say nothing about the average, which is what
+   * `rating` above holds and which is still unverified.
+   */
+  quoteRating: number | null;
   /** The reviewer's display name exactly as the source shows it. */
   author: string | null;
+  /** Where the reviewer is from, as the source shows it. */
+  authorLocation: string | null;
   /** Stay or review date, as the source prints it. */
   date: string | null;
   /** Where it was published. */
@@ -148,14 +157,20 @@ export interface Testimonial {
 }
 
 /**
- * PENDING - the quote itself has not been supplied.
+ * The guest review quoted on the home page.
  *
- * The home page has a slot for a Tripadvisor review and renders an honest
- * placeholder until `quote` is filled in. It is deliberately NOT populated
- * with something plausible: a fabricated review attributed to a named guest
- * on the resort's own website is a fake record, and it stays a fake record
- * however good it reads. Paste the real text, the reviewer's display name and
- * the date straight off the listing and the placeholder disappears.
+ * Supplied 4 Dec 2026 as a screenshot of the live Tripadvisor listing, which
+ * is where every field below comes from. Nothing here is written by us.
+ *
+ * `quote` is the review's HEADLINE, which is the reviewer's own words and the
+ * only review text the screenshot contained - the body was not captured. If
+ * the client sends the body, it replaces this string and the attribution
+ * stays as it is.
+ *
+ * Note the date. April 2015 is over a decade old, and it is the only review
+ * we hold. It is genuine, so it is honest to quote; whether an eleven-year-old
+ * review is the strongest thing to lead with is the client's call, and it is
+ * raised in docs/CLIENT-PREREQUISITE-GAPS.md.
  *
  * `url` is the live Tripadvisor listing for the resort (located 4 Dec 2026).
  * It closes half of gap 2b in docs/CLIENT-PREREQUISITE-GAPS.md.
@@ -177,11 +192,58 @@ export interface Testimonial {
  */
 export const testimonial: Testimonial = {
   rating: null,
-  quote: null,
-  author: null,
-  date: null,
+  quote: 'Perfect place to fully enjoy Romblon',
+  quoteRating: 5,
+  author: 'Wojtek R',
+  authorLocation: 'Warsaw, Poland',
+  date: 'April 2015',
   source: 'Tripadvisor',
   url: 'https://www.tripadvisor.com/Hotel_Review-g2154777-d7235087-Reviews-El_Krimphoff_Resort-Romblon_Romblon_Island_Visayas.html',
+};
+
+/* -------------------------------------------------------------------------- */
+/*  AGGREGATE RATINGS                                                         */
+/* -------------------------------------------------------------------------- */
+
+export interface RatingSummary {
+  /** The platform the score belongs to, as a guest would name it. */
+  source: string;
+  /** Mean score out of 5, exactly as the platform prints it. */
+  score: number;
+  /** How many reviews the mean is drawn from. */
+  count: number;
+  /**
+   * When the figure was read off the platform. Aggregate scores move, so the
+   * page prints this: a number with no date is a number nobody can check.
+   */
+  asOf: string;
+  /** The public listing, so a guest can verify. Null while we do not have it. */
+  url: string | null;
+}
+
+/**
+ * The resort's Google rating.
+ *
+ * Supplied 4 Dec 2026 by the owner as a screenshot of the Google review
+ * summary panel for the business: 4.4 out of 5 from 71 reviews. Unlike the
+ * Tripadvisor score - which was asserted from memory and is therefore null
+ * above - this one came from the platform's own panel, so it is printed.
+ *
+ * `url` stays null until the Google Business Profile link is supplied; that
+ * is gap 6 in docs/CLIENT-PREREQUISITE-GAPS.md. When it arrives, the home
+ * page turns the block into a link on its own.
+ *
+ * NOT FOR SCHEMA. Google's own structured-data guidelines forbid a site
+ * marking up ratings collected by a third party, or about itself, as its own
+ * `aggregateRating`. This figure is display-only and must not be added to
+ * src/components/Schema.astro.
+ */
+export const googleRating: RatingSummary = {
+  source: 'Google',
+  score: 4.4,
+  count: 71,
+  asOf: 'December 2026',
+  url: null,
 };
 
 /* -------------------------------------------------------------------------- */
@@ -282,15 +344,14 @@ export const bookingChannels: BookingChannel[] = [
   {
     id: 'airbnb',
     /*
-     * Supplied by the client as an airbnb.co.in link - Airbnb's INDIA domain.
-     * Kept verbatim because it is the client's own link and it does resolve
-     * to listing 19831930 either way, but www.airbnb.com is the neutral
-     * canonical for the same listing and is the better default for a resort
-     * whose guests are not mostly Indian. Flagged for the client to confirm
-     * before go-live.
+     * Listing 19831930. Supplied by the client as an airbnb.co.in link -
+     * Airbnb's INDIA domain, which would have sent a guest in Manila or
+     * Munich to a storefront priced in rupees before it redirected them.
+     * Switched to the neutral www.airbnb.com on the owner's instruction,
+     * 4 Dec 2026; the listing id is unchanged, so it is the same room.
      */
     name: 'Airbnb',
-    url: 'https://www.airbnb.co.in/rooms/19831930',
+    url: 'https://www.airbnb.com/rooms/19831930',
     color: '#E0832F',
     blurb: 'Book the whole place through your Airbnb account.',
     monogram: 'AI',
