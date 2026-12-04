@@ -47,6 +47,11 @@ const QUALITY = 80;
  * interiors that prove the two-floor layout sort after the exteriors.
  *
  * `cap` is only the fallback for a category with no explicit picks.
+ *
+ * `pickFiles` is the third option, for a folder whose filenames carry no
+ * trailing number for `pick` to address - see Seabean Cafe below. It lists
+ * exact source filenames in curation order, each with the slug to write it
+ * out under, so the committed intermediates stay readable.
  */
 const CATEGORIES = [
   {
@@ -119,6 +124,39 @@ const CATEGORIES = [
     // 1 = the resort signage.
     pick: [1, 2, 4, 5, 3, 6],
   },
+  {
+    /*
+     * Supplied 4 Dec 2026, and the only folder that came off Facebook rather
+     * than out of the photographer's set: the filenames are upload IDs with
+     * no trailing number, so `pick` cannot address them and `cap` would order
+     * them by a meaningless ID. Hence pickFiles, which also gives them names
+     * a human can read in the gallery.
+     *
+     * Order is curation order. The driftwood shot leads because it is the
+     * only one that places the cafe at the sea, which is the whole point of
+     * a coffee house at a seaside resort; the rest run food, drinks, room.
+     */
+    from: 'Seabean Cafe',
+    to: 'seabean',
+    pickFiles: [
+      {
+        file: '470820293_122173668794061427_1939030092372802751_n.jpg',
+        as: 'drinks-by-the-sea',
+      },
+      {
+        file: '471342362_122173661660061427_7801360905017181911_n.jpg',
+        as: 'pastries-and-cold-drinks',
+      },
+      {
+        file: '649610722_122223703610061427_3628089520487512620_n.jpg',
+        as: 'blended-drinks-tray',
+      },
+      {
+        file: '471201172_122173661492061427_786669346040107138_n.jpg',
+        as: 'coffee-in-the-window',
+      },
+    ],
+  },
 ];
 
 /** logo.jpeg is handled by prepare-logo, not as gallery content. */
@@ -141,7 +179,7 @@ const fileNumber = (name) => {
   return m ? Number(m[1]) : null;
 };
 
-async function processCategory({ from, to, cap, pick }) {
+async function processCategory({ from, to, cap, pick, pickFiles }) {
   const srcDir = path.join(SRC, from);
   if (!existsSync(srcDir)) {
     console.warn(`  ! missing source folder: ${from}`);
@@ -156,7 +194,20 @@ async function processCategory({ from, to, cap, pick }) {
   );
 
   let files;
-  if (pick?.length) {
+  /** Output slug per source file, when pickFiles named one. */
+  const slugFor = new Map();
+  if (pickFiles?.length) {
+    const have = new Set(available);
+    files = [];
+    for (const { file, as } of pickFiles) {
+      if (!have.has(file)) {
+        console.warn(`  ! ${to}: no source photo named ${file}`);
+        continue;
+      }
+      files.push(file);
+      slugFor.set(file, as);
+    }
+  } else if (pick?.length) {
     const byNumber = new Map();
     for (const f of available) {
       const n = fileNumber(f);
@@ -179,7 +230,7 @@ async function processCategory({ from, to, cap, pick }) {
   for (const [i, file] of files.entries()) {
     const inPath = path.join(srcDir, file);
     // Numeric prefix preserves curation order in the generated gallery.
-    const outName = `${String(i + 1).padStart(2, '0')}-${slugify(file)}.jpg`;
+    const outName = `${String(i + 1).padStart(2, '0')}-${slugFor.get(file) ?? slugify(file)}.jpg`;
     const outPath = path.join(outDir, outName);
 
     bytesIn += (await stat(inPath)).size;

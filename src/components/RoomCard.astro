@@ -34,7 +34,24 @@ import { url } from '../lib/link';
   data-reveal
   style={`--reveal-delay:${Math.min(index, 4) * 70}ms`}
   class:list={[
-    'group relative flex flex-col overflow-hidden rounded-card bg-white shadow-soft transition-shadow duration-300 hover:shadow-lift',
+    /*
+     * h-full matters on the rail.
+     *
+     * `.rail` is a flex row, so each `li.rail-item` already stretches to the
+     * tallest card in the row - but the card itself is this <article>, and
+     * without a height it sized to its own content and left the rest of the
+     * stretched <li> empty underneath. The visible symptom was the Family
+     * Suite card ending short of the other three: its summary is the only one
+     * that fits on a single line at 22rem, so it lost a line of text and the
+     * card lost ~24px, leaving its price row floating above the others.
+     *
+     * Equal heights are what make `mt-auto` on the price row meaningful, so
+     * this is the fix rather than padding the copy out to match.
+     *
+     * No-op for the grid variant, where the card is already a stretched grid
+     * item, but harmless there and keeps one rule to reason about.
+     */
+    'group relative flex h-full flex-col overflow-hidden rounded-card bg-white shadow-soft transition-shadow duration-300 hover:shadow-lift',
     variant === 'rail' && 'w-[82vw] max-w-[23rem] sm:w-[22rem]',
   ]}
 >

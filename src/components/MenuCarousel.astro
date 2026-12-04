@@ -1,0 +1,141 @@
+---
+/**
+ * The Bayside Restaurant menu, one card per section, in a snap rail.
+ *
+ * Replaces the single inlined price sheet that used to sit on /dining. The
+ * sheet is still generated and still downloadable - it is the right thing to
+ * print and the right thing to hand someone - but as the only way to read the
+ * menu on the page it meant scrolling one tall column past fourteen sections
+ * to find the pizzas. Sections as cards let a reader swipe to the one they
+ * want.
+ *
+ * WHY THE CARDS SCROLL INSIDE
+ * The sections are wildly uneven: Salads has three items, Mains has twenty-two
+ * and Family Set Meals carries three inclusion lists. Letting each card take
+ * its natural height gives a ragged rail; stretching them all to the tallest
+ * gives a card of empty space beside Salads. So every card is the same fixed
+ * height and the long ones scroll their list.
+ *
+ * The two scrolls do not fight: the rail scrolls on X, the card's list on Y.
+ * Overscroll is left to chain, so flicking past the end of a list carries on
+ * down the page the way a reader expects.
+ *
+ * Every dish and price is real text, exactly as in the sheet - selectable,
+ * searchable, readable by a screen reader and indexable.
+ */
+import Rail from './Rail.astro';
+import { menu, menuUpdated } from '../data/menu';
+import { peso } from '../lib/format';
+import { url } from '../lib/link';
+
+interface Props {
+  /** Path to the downloadable sheet, without the base prefix. */
+  href: string;
+  filename: string;
+  label: string;
+}
+
+const { href, filename, label } = Astro.props;
+---
+
+<Rail label="menu sections">
+  {
+    menu.map((section, i) => (
+      <li class="rail-item">
+        <article
+          data-reveal
+          style={`--reveal-delay:${Math.min(i, 4) * 60}ms`}
+          class="flex h-[30rem] w-[82vw] max-w-[23rem] flex-col overflow-hidden rounded-card border border-sand-300 bg-white shadow-soft sm:w-[22rem]"
+        >
+          <header class="border-b border-sand-200 px-5 py-4">
+            <h3 class="font-display text-lg font-semibold text-ocean-950">
+              {section.title}
+            </h3>
+            {section.note && (
+              <p class="mt-1 text-xs uppercase tracking-[0.14em] text-sunset-700">
+                {section.note}
+              </p>
+            )}
+          </header>
+
+          <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+            {section.items.length > 0 && (
+              <dl class="space-y-3">
+                {section.items.map((item) => (
+                  <div class="flex items-baseline justify-between gap-3">
+                    <div class="min-w-0">
+                      <dt class="text-sm font-medium text-ink-900">{item.name}</dt>
+                      {item.note && (
+                        <dd class="mt-0.5 text-xs leading-relaxed text-ink-500">
+                          {item.note}
+                        </dd>
+                      )}
+                    </div>
+                    {/*
+                        A few sheet rows group several dishes under one price,
+                        and those carry price: null. Printing nothing is right
+                        - the section note explains the grouping, and "₱null"
+                        or a bare dash would both be worse.
+                    */}
+                    {item.price !== null && (
+                      <dd class="shrink-0 text-sm font-semibold tabular-nums text-ocean-900">
+                        {peso(item.price)}
+                      </dd>
+                    )}
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            {section.sets && (
+              <div class:list={['space-y-5', section.items.length > 0 && 'mt-5']}>
+                {section.sets.map((set) => (
+                  <div class="rounded-xl bg-sand-100 p-4">
+                    <div class="flex items-baseline justify-between gap-3">
+                      <h4 class="text-sm font-semibold text-ocean-950">{set.name}</h4>
+                      <p class="shrink-0 text-sm font-semibold tabular-nums text-ocean-900">
+                        {peso(set.price)}
+                      </p>
+                    </div>
+                    <ul class="mt-2 space-y-1">
+                      {set.includes.map((line) => (
+                        <li class="flex gap-2 text-xs leading-relaxed text-ink-700">
+                          <span class="text-sunset-700" aria-hidden="true">
+                            &bull;
+                          </span>
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </article>
+      </li>
+    ))
+  }
+</Rail>
+
+<div
+  data-reveal
+  class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+>
+  <p class="text-sm text-ink-500">
+    Prices are in Philippine pesos and may change. Ask us for today&rsquo;s rates.
+    <span class="block text-ink-300">Menu transcribed {menuUpdated}.</span>
+  </p>
+  <a
+    href={url(href)}
+    download={filename}
+    class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-ocean-800 px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-ocean-900"
+  >
+    <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+      <path
+        d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3 1.4 1.4-5.7 5.7-5.7-5.7 1.4-1.4 3.3 3.3V4a1 1 0 0 1 1-1ZM5 19h14v2H5v-2Z"
+      ></path>
+    </svg>
+    {label}
+  </a>
+</div>

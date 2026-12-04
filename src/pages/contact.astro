@@ -3,12 +3,12 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Section from '../components/Section.astro';
 import Schema from '../components/Schema.astro';
+import MapEmbed from '../components/MapEmbed.astro';
 import { site } from '../data/site';
 import { facilities } from '../data/facilities';
 import { pick } from '../lib/photos';
 
 const hero = pick('information', 0);
-const mapSrc = `https://www.google.com/maps?q=${site.location.geo.latitude},${site.location.geo.longitude}&hl=en&z=16&output=embed`;
 ---
 
 <Base
@@ -145,42 +145,11 @@ const mapSrc = `https://www.google.com/maps?q=${site.location.geo.latitude},${si
       </div>
 
       <!-- Map: facade first, iframe only on request. Keeps ~1.5 MB of Google
-           payload off the initial load, which matters on mobile data. -->
+           payload off the initial load, which matters on mobile data.
+           The widget itself lives in MapEmbed.astro; the home page uses the
+           same one. -->
       <div data-reveal class="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start">
-        <div
-          data-map
-          class="relative aspect-[4/3] overflow-hidden rounded-card bg-ocean-900 lg:aspect-square"
-        >
-          <div
-            class="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_30%_30%,theme(colors.ocean.700),theme(colors.ocean.950))] p-6 text-center"
-          >
-            <div>
-              <svg
-                viewBox="0 0 24 24"
-                class="mx-auto h-12 w-12 fill-sunset-300"
-                aria-hidden="true"
-              >
-                <path
-                  d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5Z"
-                ></path>
-              </svg>
-              <p class="mt-4 font-display text-xl font-semibold text-white">
-                El Krimphoff Resort
-              </p>
-              <p class="mt-1 text-sm text-sand-300">{site.location.short}</p>
-              <button
-                type="button"
-                data-map-load
-                class="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-ocean-950 transition-colors duration-200 hover:bg-sand-200"
-              >
-                Load the map
-              </button>
-              <p class="mt-3 text-xs text-sand-400">
-                Loads Google Maps, which sets its own cookies
-              </p>
-            </div>
-          </div>
-        </div>
+        <MapEmbed aspect="aspect-[4/3] lg:aspect-square" />
 
         <div class="mt-4 flex flex-wrap gap-3">
           <a
@@ -202,25 +171,3 @@ const mapSrc = `https://www.google.com/maps?q=${site.location.geo.latitude},${si
     </div>
   </Section>
 </Base>
-
-<script define:vars={{ mapSrc }}>
-  function initMap() {
-    document.querySelectorAll('[data-map]').forEach((wrap) => {
-      if (wrap.dataset.init === '1') return;
-      wrap.dataset.init = '1';
-
-      wrap.querySelector('[data-map-load]')?.addEventListener('click', () => {
-        const iframe = document.createElement('iframe');
-        iframe.src = mapSrc;
-        iframe.title = 'Map showing El Krimphoff Resort, Romblon';
-        iframe.loading = 'lazy';
-        iframe.referrerPolicy = 'no-referrer-when-downgrade';
-        iframe.className = 'absolute inset-0 h-full w-full border-0';
-        wrap.replaceChildren(iframe);
-      });
-    });
-  }
-
-  initMap();
-  document.addEventListener('astro:page-load', initMap);
-</script>
