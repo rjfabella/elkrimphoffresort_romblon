@@ -29,7 +29,14 @@
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { site, bookingChannels, liveBookingChannels, nav } from '../src/data/site.ts';
+import {
+  site,
+  bookingChannels,
+  liveBookingChannels,
+  nav,
+  googleRating,
+  testimonial,
+} from '../src/data/site.ts';
 import { rooms } from '../src/data/rooms.ts';
 import { venues, catering } from '../src/data/venues.ts';
 import { facilities } from '../src/data/facilities.ts';
@@ -636,5 +643,60 @@ describe('J. Honest placeholders for outstanding client content', () => {
         'a Google Business Profile is claimed in sameAs but none is configured',
       );
     }
+  });
+
+  /*
+   * The home page prints the Google rating. A score with no review count, or
+   * a count that has drifted from the data module, is the kind of number a
+   * guest checks against the platform in one tap - so it is asserted against
+   * src/data/site.ts rather than against a string typed in here.
+   */
+  test('the Google rating on the home page matches the data', async () => {
+    const { body } = await get('/');
+    const text = visible(body);
+    assert.ok(
+      text.includes(googleRating.score.toFixed(1)),
+      `the home page does not print the Google score ${googleRating.score.toFixed(1)}`,
+    );
+    assert.ok(
+      text.includes(`${googleRating.count} reviews`),
+      `the home page does not print "${googleRating.count} reviews"`,
+    );
+  });
+
+  /*
+   * Google's structured-data guidelines forbid a site marking up ratings it
+   * collected elsewhere, or ratings about itself, as its own aggregateRating.
+   * The figure is display-only; this fails the moment somebody is tempted to
+   * "add it to the schema for the stars in search".
+   */
+  test('no aggregate rating is claimed in the schema', async () => {
+    const { body } = await get('/');
+    const blocks = jsonLdOf(body).flatMap((b) => (Array.isArray(b) ? b : [b]));
+    for (const block of blocks) {
+      assert.ok(
+        !('aggregateRating' in block),
+        `${block['@type']} claims an aggregateRating; ratings here are third-party and display-only`,
+      );
+    }
+  });
+
+  /*
+   * One guest's five bubbles are not the resort's average. The quote block
+   * renders `quoteRating`; the overall `rating` is null until verified, and
+   * must not reappear as a score anywhere while it is.
+   */
+  test('an unverified overall score is not printed', async () => {
+    if (testimonial.rating !== null) return;
+    const homeText = visible((await get('/')).body);
+    const at = homeText.indexOf(testimonial.source);
+    assert.notEqual(at, -1, `the home page never names ${testimonial.source}`);
+    // A regex LITERAL, not one built from a template string: `\d` inside a
+    // template literal is just `d`, which silently turns this assertion into
+    // one that can never fail.
+    assert.ok(
+      !/\d\.\d out of 5/.test(homeText.slice(at, at + 80)),
+      `an overall ${testimonial.source} score is printed but none is verified`,
+    );
   });
 });

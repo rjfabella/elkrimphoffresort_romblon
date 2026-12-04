@@ -4,10 +4,11 @@ import PageHero from '../../components/PageHero.astro';
 import Section from '../../components/Section.astro';
 import RoomCard from '../../components/RoomCard.astro';
 import Schema from '../../components/Schema.astro';
-import BookingChannels from '../../components/BookingChannels.astro';
 import { rooms, rateFrom } from '../../data/rooms';
+import { site } from '../../data/site';
 import { pick } from '../../lib/photos';
 import { peso } from '../../lib/format';
+import { url } from '../../lib/link';
 
 const hero = pick('deluxe-double-room', 0);
 ---
@@ -64,13 +65,68 @@ const hero = pick('deluxe-double-room', 0);
     </aside>
   </Section>
 
+  {/*
+      One button, not the seven-channel grid.
+
+      The full list of booking channels lives on /book and used to be
+      repeated here in full. Two copies of the same seven links is a
+      maintenance trap and, more to the point, it asked a visitor to choose a
+      platform while they were still choosing a room. This page's job ends at
+      "which room" - the button hands over to the page whose job is "how to
+      pay".
+  */}
   <Section
     tone="white"
     tight
     eyebrow="Reserve"
-    title="Book direct, or wherever you prefer"
-    lead="Messaging us directly is the quickest way to hold a date. We are also listed on the major platforms."
+    title="Ready when you are"
+    lead="Messaging us directly is the quickest way to hold a date. Every platform we are listed on is on one page."
   >
-    <BookingChannels />
+    <div data-reveal>
+      <a
+        href={url('/book')}
+        class="inline-flex items-center gap-2 rounded-full bg-sunset-600 px-8 py-4 text-base font-semibold text-white shadow-soft transition-all duration-200 hover:bg-sunset-700 hover:shadow-lift active:scale-[0.98]"
+      >
+        Reserve now
+        <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+          <path d="M8.6 4.6 16 12l-7.4 7.4-1.4-1.4 6-6-6-6z"></path>
+        </svg>
+      </a>
+    </div>
+  </Section>
+
+  {/*
+      The same offer /book closes with, at a quieter volume: this page is a
+      step earlier in the journey, so it gets one row rather than a centred
+      block with a heading of its own weight.
+  */}
+  <Section tone="ocean" tight>
+    <div
+      data-reveal
+      class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div>
+        <h2 class="font-display text-xl font-semibold text-white">
+          Prefer to talk it through?
+        </h2>
+        <p class="mt-1 text-sm text-sand-400">The front desk is open 24 hours.</p>
+      </div>
+      <div class="flex shrink-0 flex-wrap gap-3">
+        <a
+          href={site.contact.phoneHref}
+          class="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-ocean-950 transition-colors duration-200 hover:bg-sand-200"
+        >
+          {site.contact.phone}
+        </a>
+        <a
+          href={site.contact.messenger}
+          target="_blank"
+          rel="noopener"
+          class="inline-flex items-center gap-2 rounded-full border border-white/35 px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white/15"
+        >
+          Chat on Messenger
+        </a>
+      </div>
+    </div>
   </Section>
 </Base>

@@ -42,7 +42,7 @@ the build and never run in CI — their output is committed.
 ```
 src/
   assets/photos/      Curated photos by category (committed, ~29 MB)
-  assets/brand/       Logo with the background keyed out
+  assets/brand/       Resort logo (background keyed out) + Tripadvisor and Google marks
   components/         UI. Rail + PhotoGrid carry the horizontal motion.
   data/               site.ts, rooms.ts, venues.ts, facilities.ts — all business facts
   layouts/Base.astro  Head, SEO, view transitions, global chrome
@@ -149,16 +149,19 @@ under the repo subpath.
 
 ## Outstanding client content
 
-Six items under Agreement §III are still open — the logo in vector, a **guest review to
-quote** and a **verified Tripadvisor score**, room bed configurations and inclusions, the
-Google Business Profile, an inquiry email, house rules and the YouTube link.
+Five items under Agreement §III are still open — the logo in vector, a **verified Tripadvisor
+score**, room bed configurations and inclusions, the Google Business Profile, an inquiry
+email, house rules and the YouTube link.
 
 Every one of them renders as an honest placeholder rather than invented content, and each
-is a one-line swap in `src/data/`. The home page's Tripadvisor quote is the newest of
-them: the block, the logo and the link to the listing are built, and `testimonial.quote`
-in `src/data/site.ts` is `null` until a real review is pasted in. It is deliberately not
-pre-filled — a review attributed to a named guest on the resort's own site has to be one
-a guest actually wrote.
+is a one-line swap in `src/data/`.
+
+The home page quotes a real Tripadvisor review as of 4 Dec — Wojtek R, April 2015. Two
+things worth knowing: it is the review's **headline**, because that is all the supplied
+screenshot contained, and it is **eleven years old**, being the only one we hold. The
+five bubbles beside it are **that reviewer's** rating (`quoteRating`), deliberately a
+separate field from the resort's overall score (`rating`), so that showing one can never
+silently reinstate the other.
 
 Closed since: the restaurant menu and spa price list arrived 26 Nov and are built (§II.4
 met); the brand spelling and the address are confirmed; the **last three booking links**

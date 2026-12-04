@@ -11,6 +11,12 @@ using the material supplied in `REFERENCES/`. First compiled 24 Nov 2026, last u
 > **One correction already made:** the 5.0 Tripadvisor rating has been **removed** from the home
 > page, because it was never verified and may be 3.7. See note 2b — it goes back the moment
 > someone reads the real figure off the live listing.
+>
+> **One figure added in its place (4 Dec):** the **Google rating, 4.4 from 71 reviews**, supplied
+> by the owner as a screenshot of Google's own review panel. It is displayed, not marked up as
+> structured data — Google's guidelines forbid a site publishing third-party or self-referential
+> ratings as its own `aggregateRating`, and a test now enforces that. It also means note 6 is
+> half answered: a Google listing plainly exists, so what is missing is only the link to it.
 
 ---
 
@@ -93,12 +99,21 @@ Then, client's call:
 Restoring is one value: `testimonial.rating` in `src/data/site.ts`. The stat cell and its stars
 come back on their own.
 
-**A review to quote is still needed.** The home page has a Tripadvisor quote block built — logo,
-layout, attribution line, link — and it renders an honest placeholder because
-`testimonial.quote` in `src/data/site.ts` is `null`. Please paste **the review text, the
-reviewer's display name as Tripadvisor shows it, and the date**, and it goes live as a one-line
-change. Nothing plausible has been written in as a stand-in: a review with a guest's name on it,
-on the resort's own website, has to be one a guest actually wrote.
+**A review is now quoted** *(4 Dec 2026)* — Wojtek R, Warsaw, Poland, April 2015, five bubbles,
+*"Perfect place to fully enjoy Romblon"*, supplied as a screenshot of the live listing. Two
+caveats the client should see:
+
+- **It is the review's headline, not its body.** The screenshot did not include the body text,
+  and the headline is the reviewer's own words, so that is what is quoted. If you send the body,
+  it replaces the quote and the attribution stays as it is.
+- **It is from April 2015 — over eleven years old**, and it is the only review we hold. Quoting
+  it is honest; whether a review that old is the strongest thing to lead the home page with is a
+  judgement call, and more recent ones would be better. If there are good reviews on Agoda,
+  Booking.com or Facebook, they can be quoted the same way.
+
+**The five bubbles on the quote are that reviewer's rating, not the resort's average.** They are
+stored separately (`quoteRating`) from the overall score (`rating`, still `null`), precisely so
+that showing one never silently reinstates the other.
 
 ### 3. ~~Restaurant menu~~ ✅ RESOLVED 26 Nov
 
@@ -148,10 +163,24 @@ Two notes on the links themselves:
   same room and is the better default for a resort whose guests are not mostly Indian. One-word
   answer either way and we will set it.
 
-### 6. Google Business Profile link *(§II.9, §III.7 — not met)*
-Needed to link the site to the profile and to add it to the structured data. If no profile exists
-yet, creating one is strongly recommended — it is the single highest-impact free listing for a
-resort and feeds the Google Maps panel.
+### 6. Google Business Profile link *(§II.9, §III.7 — partly met 4 Dec)*
+**What arrived (4 Dec):** a screenshot of the Google review summary for the resort — **4.4 out of
+5 from 71 reviews**. That figure is now on the home page, next to the Google mark, with the review
+count and no claim about when it was last checked beyond "December 2026".
+
+**What this tells us:** the profile is not missing. Seventy-one reviews cannot exist without a
+Google listing, so the question is no longer "shall we create one" but "who controls it". Still
+needed, and all three are quick:
+- The **public link** to the listing (open it in Google Maps and use Share → Copy link). It goes
+  into `site.social.googleBusiness`, which then adds the profile to the page's structured data
+  and turns the rating on the home page into a link a guest can check.
+- Confirmation that the resort has **claimed** the profile — an unclaimed listing can be edited by
+  the public and shows a "Claim this business" prompt to anyone who looks.
+- Whether the hours, phone number and address on it match this site (see note 11 and the
+  consistency warning below). Google treats conflicting details as a ranking signal.
+
+The rating is **display-only** and must stay that way: it is not in `Schema.astro` and a test in
+`tests/functional.test.mjs` fails the build if anyone adds an `aggregateRating`.
 
 ### 7. Email address and Messenger link *(§II.5, §III.7 — not met)*
 Scope requires the events/inquiries section to link to "Messenger, phone and email". The phone
@@ -259,6 +288,12 @@ than a request to start.*
 >    space for a guest review, with the Tripadvisor logo and a link through to your listing. It's
 >    sitting empty because I won't write a review and put a guest's name on it — please copy me
 >    **the review itself, the reviewer's name as it appears, and the date**, and I'll drop it in.
+>    Thank you for the review screenshot — Wojtek R's is on the home page now, with his five
+>    bubbles. Two things on it: I've quoted the **headline** because the screenshot didn't catch
+>    the body text, so send the body if you'd like the full thing; and it's from **April 2015**,
+>    which is over eleven years ago. It's genuine so I'm happy to run it, but a recent one would
+>    work harder. If you have good reviews on Agoda, Booking.com or Facebook, send those too.
+>
 >    *And one number I've taken down for now.* The page used to show a Tripadvisor score of
 >    **5.0**. When I went looking for your listing I saw an indication it's actually **3.7 from
 >    three reviews**, and I couldn't confirm it either way — Tripadvisor blocks automated access.
@@ -281,9 +316,13 @@ than a request to start.*
 >    *Note:* the Agoda, Booking.com and Expedia links you sent are deep links with session IDs and
 >    a fixed check-in date (the Agoda one is pinned to 30 Jan 2027). I'm replacing them with the
 >    plain listing URLs so guests land on live availability — let me know if you'd rather not.
-> 5. **Your Google Business Profile link.** If you don't have one yet, it's the single most
->    valuable free listing for a resort and it feeds the Google Maps panel — I'd strongly suggest
->    setting one up, and I can walk you through it.
+> 5. **Your Google Business Profile link.** Thanks for the review screenshot — your **4.4 from 71
+>    reviews** is now on the home page next to the Google mark, and it's the strongest piece of
+>    proof on the page. The 71 reviews tell me the listing already exists, so all I need is the
+>    link: open it in Google Maps, tap **Share → Copy link**, and send me what it gives you. Two
+>    things worth checking while you're in there: that the business is **claimed** under your
+>    account (an unclaimed listing can be edited by anyone), and that the phone number, address
+>    and hours on it match the website. Guests check the Google listing more often than the site.
 > 6. **An inquiry email address**, and confirmation that **m.me/elkrimphoffresort** is your
 >    Messenger link. The events page is meant to offer Messenger, phone and email; right now it
 >    can only offer two of the three.
