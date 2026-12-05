@@ -185,7 +185,22 @@ import { url } from '../lib/link';
       class="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-sand-400 sm:flex-row sm:items-center sm:justify-between"
     >
       <p>&copy; {year} {site.name}. All rights reserved.</p>
-      <p>{site.developer.credit}</p>
+      <p>
+        {
+          site.developer.url ? (
+            <a
+              href={site.developer.url}
+              target="_blank"
+              rel="noopener"
+              class="-my-1 inline-block py-1.5 transition-colors hover:text-sunset-300"
+            >
+              {site.developer.credit}
+            </a>
+          ) : (
+            site.developer.credit
+          )
+        }
+      </p>
     </div>
   </div>
 </footer>

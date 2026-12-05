@@ -120,7 +120,8 @@ export const site = {
   developer: {
     name: 'Rodel Joseph F. Fabella',
     credit: 'Website by RJ Fabella',
-    url: null as string | null,
+    /** Portfolio. The footer credit links here; plain text if this is null. */
+    url: 'https://rjfabella.github.io/rj-portfolio/' as string | null,
   },
 } as const;
 
