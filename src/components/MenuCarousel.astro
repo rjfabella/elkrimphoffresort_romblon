@@ -124,7 +124,12 @@ const { href, filename, label } = Astro.props;
 >
   <p class="text-sm text-ink-500">
     Prices are in Philippine pesos and may change. Ask us for today&rsquo;s rates.
-    <span class="block text-ink-300">Menu transcribed {menuUpdated}.</span>
+    {/*
+      ink-500, not ink-300. ink-300 is 3.10:1 on white and 2.78:1 on sand-100,
+      so it fails WCAG AA for text at any size this site uses it at. It is a
+      hairline/icon tint, not a text colour.
+    */}
+    <span class="block text-ink-500">Menu transcribed {menuUpdated}.</span>
   </p>
   <a
     href={url(href)}

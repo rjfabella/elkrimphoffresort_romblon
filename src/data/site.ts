@@ -229,9 +229,13 @@ export interface RatingSummary {
  * Tripadvisor score - which was asserted from memory and is therefore null
  * above - this one came from the platform's own panel, so it is printed.
  *
- * `url` stays null until the Google Business Profile link is supplied; that
- * is gap 6 in docs/CLIENT-PREREQUISITE-GAPS.md. When it arrives, the home
- * page turns the block into a link on its own.
+ * `url` points at the Maps place listing, which is where this figure can be
+ * checked: the rating and the review count are on that panel. It used to be
+ * null, waiting on the Google Business Profile link (gap 6), but those are
+ * two different things - the Business Profile is the owner's console, while
+ * the public page a visitor can verify against is the Maps listing we already
+ * hold. An unlinked score is just a claim, and the Tripadvisor quote beside
+ * it on the home page has always linked to its source.
  *
  * NOT FOR SCHEMA. Google's own structured-data guidelines forbid a site
  * marking up ratings collected by a third party, or about itself, as its own
@@ -243,7 +247,7 @@ export const googleRating: RatingSummary = {
   score: 4.4,
   count: 71,
   asOf: 'December 2026',
-  url: null,
+  url: site.location.mapsUrl,
 };
 
 /* -------------------------------------------------------------------------- */

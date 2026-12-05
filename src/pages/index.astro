@@ -144,8 +144,26 @@ import { url } from '../lib/link';
                   </span>
                 </span>
               </span>
+              {/*
+                The count carries the link to the source, the way the
+                testimonial below links to Tripadvisor. py-1.5 is not
+                decoration: at text-xs the bare line is 16px tall, under the
+                24px minimum target size, and this sits beside other tappable
+                text.
+              */}
               <span class="mt-1.5 block text-xs font-normal text-ink-500">
-                {googleRating.count} reviews
+                {googleRating.url ? (
+                  <a
+                    href={googleRating.url}
+                    target="_blank"
+                    rel="noopener nofollow"
+                    class="inline-block py-1.5 text-ocean-800 underline decoration-sunset-300 underline-offset-4 transition-colors hover:text-sunset-600"
+                  >
+                    {googleRating.count} reviews
+                  </a>
+                ) : (
+                  <>{googleRating.count} reviews</>
+                )}
               </span>
             </dd>
           </div>
