@@ -6,7 +6,7 @@ import PhotoGrid from '../../components/PhotoGrid.astro';
 import RoomCard from '../../components/RoomCard.astro';
 import Rail from '../../components/Rail.astro';
 import Schema from '../../components/Schema.astro';
-import { rooms } from '../../data/rooms';
+import { rooms, breakfast, ratePeriod } from '../../data/rooms';
 import { getPhotos } from '../../lib/photos';
 import { peso, guests } from '../../lib/format';
 import { site } from '../../data/site';
@@ -150,6 +150,44 @@ import { url } from '../../lib/link';
             </p>
           )
         }
+
+        {/*
+          The three things a guest asks straight after "what is in the room":
+          is that price per night, is breakfast in it, and can we add someone.
+          Answered here rather than left to the enquiry, because an unanswered
+          one sends the booking to a listing that does answer it.
+        */}
+        <dl class="mt-8 grid gap-px overflow-hidden rounded-card border border-sand-300 bg-sand-300 sm:grid-cols-2">
+          <div class="bg-sand-50 p-5">
+            <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
+              Rate
+            </dt>
+            <dd class="mt-2 text-sm leading-relaxed text-ink-700">
+              {peso(room.rate)} {ratePeriod}, for the room.
+            </dd>
+          </div>
+          <div class="bg-sand-50 p-5">
+            <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
+              Breakfast
+            </dt>
+            <dd class="mt-2 text-sm leading-relaxed text-ink-700">
+              Not included. {breakfast.cuisines.join(' or ')} breakfast is{' '}
+              {peso(breakfast.price)} per person. {breakfast.note}
+            </dd>
+          </div>
+          <div class="bg-sand-50 p-5 sm:col-span-2">
+            <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-ink-500">
+              Extra guests
+            </dt>
+            <dd class="mt-2 text-sm leading-relaxed text-ink-700">
+              {
+                room.extraPerson
+                  ? `${peso(room.extraPerson.price)} per extra guest. ${room.extraPerson.note}`
+                  : `This room sleeps ${room.maxGuests}. There is no room for an extra bed, so it cannot take more.`
+              }
+            </dd>
+          </div>
+        </dl>
       </div>
 
       <!-- Sticky booking panel on desktop -->

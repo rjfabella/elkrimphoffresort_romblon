@@ -31,10 +31,17 @@ export interface Room {
   /** Where in the property it sits. */
   placement: string;
   views: string[];
-  /** PENDING client confirmation - see file header. */
+  /** Supplied by the client 6 Dec 2026. */
   bedConfig: string | null;
-  /** PENDING client confirmation - see file header. */
+  /** Supplied by the client 6 Dec 2026. */
   inclusions: string[];
+  /**
+   * What an extra guest costs, where the room can take one. Null means the
+   * room cannot: the client's words were "no extra person, since no space
+   * available", which is a different statement from "we have not said yet"
+   * and the page should not blur the two.
+   */
+  extraPerson: { price: number; note: string } | null;
   /** Folder key under src/assets/photos/. */
   photoCategory: string;
   /** Number of physical units of this type - needed by the Phase 2 calendar. */
@@ -42,6 +49,19 @@ export interface Room {
   /** Internal note surfaced in docs, never rendered to guests. */
   note?: string;
 }
+
+/**
+ * Terms that are the same for every room, so they are stated once rather than
+ * repeated four times and allowed to drift apart. Supplied 6 Dec 2026.
+ */
+export const ratePeriod = 'per night';
+
+export const breakfast = {
+  included: false,
+  price: 250,
+  cuisines: ['Filipino', 'English'],
+  note: 'Paid at the property on arrival, or at the restaurant.',
+} as const;
 
 export const rooms: Room[] = [
   {
@@ -55,8 +75,16 @@ export const rooms: Room[] = [
       'Cozy and well-appointed for couples, our Standard Room offers comfort and style with all the essential amenities, ideal for a restful stay. Situated inside the resort with a garden and sea view.',
     placement: 'Inside the resort',
     views: ['Garden view', 'Sea view'],
-    bedConfig: null,
-    inclusions: [],
+    bedConfig: '1 queen bed',
+    inclusions: [
+      'Air conditioning',
+      'Hot shower',
+      'Free WiFi',
+      'Towels',
+      'Toiletries',
+      'Balcony',
+    ],
+    extraPerson: null,
     photoCategory: 'standard-room',
     units: null,
   },
@@ -71,8 +99,20 @@ export const rooms: Room[] = [
       'Situated in the annex of the El Krimphoff Resort building, the Double Room has modern amenities and a capacity of four people.',
     placement: 'Annex building',
     views: [],
-    bedConfig: null,
-    inclusions: [],
+    bedConfig: '2 queen beds',
+    inclusions: [
+      'Air conditioning',
+      'Hot shower',
+      'Free WiFi',
+      'Smart TV',
+      'Towels',
+      'Toiletries',
+      'Balcony',
+    ],
+    extraPerson: {
+      price: 500,
+      note: 'Per person per night, subject to an extra bed being available.',
+    },
     photoCategory: 'double-room',
     units: null,
   },
@@ -87,8 +127,16 @@ export const rooms: Room[] = [
       'Spacious and loft style, the Family Suite sleeps up to six guests and looks out over the garden and the sea. The ground floor is the living room and the bedroom is upstairs.',
     placement: 'Inside the resort',
     views: ['Garden view', 'Sea view'],
-    bedConfig: null,
-    inclusions: [],
+    bedConfig: '2 queen beds and 2 single beds',
+    inclusions: [
+      'Air conditioning',
+      'Hot shower',
+      'Free WiFi',
+      'Towels',
+      'Toiletries',
+      'Balcony',
+    ],
+    extraPerson: null,
     photoCategory: 'family-suite',
     units: null,
     note: 'QUERY RAISED WITH CLIENT: listed at 20 sqm for 6 pax at PHP 2,200 - smaller than the 25 sqm Double Room at the same rate. Size and/or rate may be a transcription error in the business details sheet.',
@@ -104,8 +152,21 @@ export const rooms: Room[] = [
       'Experience luxury at its finest in our Deluxe Double Room. With refined decor and sweeping views, it is designed for an unforgettable stay. Private and modern, situated inside the resort.',
     placement: 'Inside the resort',
     views: ['Sea view'],
-    bedConfig: null,
-    inclusions: [],
+    bedConfig: '2 queen beds',
+    inclusions: [
+      'Air conditioning',
+      'Hot shower',
+      'Free WiFi',
+      'Smart TV',
+      'Towels',
+      'Toiletries',
+      'Fridge',
+      'Balcony',
+    ],
+    extraPerson: {
+      price: 500,
+      note: 'Per person per night, subject to an extra bed being available.',
+    },
     photoCategory: 'deluxe-double-room',
     units: null,
   },

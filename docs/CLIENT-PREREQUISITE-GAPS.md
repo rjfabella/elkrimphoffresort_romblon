@@ -4,9 +4,19 @@ Checked against **Agreement §III (Client Prerequisites)** and **§II (Scope of 
 using the material supplied in `REFERENCES/`. First compiled 24 Nov 2026, last updated 4 Dec 2026.
 
 > **Start Date confirmed as 26 Nov 2026** with the open items carved out in writing. Draft
-> presentation **6 Dec**, Final Date **9 Dec**. **Six items below are still open** — each is
+> presentation **6 Dec**, Final Date **9 Dec**. **Four items below are still open** — each is
 > built as an honest placeholder, so none of them blocks the draft, but under §IV anything that
 > arrives late moves the Final Date day for day. Keep that acknowledged in writing (§X.2).
+>
+> **The client answered on 6 Dec** (`El Krimphoff Resort.docx`), closing the two largest gaps:
+> **house rules in full** (note 8, now a page of its own at `/house-rules`) and **beds,
+> inclusions, breakfast and extra-guest terms for all four rooms** (note 4). The Google listing
+> link and the promo video arrived too, each with a caveat — see notes 6 and 10.
+>
+> **The Family Suite query did not come back, and the new answer sharpens it.** The client gave
+> its beds as **2 queen and 2 single**, which is four beds in the **20 sqm** on file — beside a
+> Double Room of 25 sqm holding two queens at the same ₱2,200. The size is now very likely wrong
+> rather than merely odd, and it is on the page where a guest can see both. See note 4.
 >
 > **One correction already made:** the 5.0 Tripadvisor rating has been **removed** from the home
 > page, because it was never verified and may be 3.7. See note 2b — it goes back the moment
@@ -131,16 +141,27 @@ All three follow-up questions were answered by the client on 26 Nov. Nothing out
    Lonos is correct**, and the spa's collateral was right all along. The site now uses it — see
    note 9.
 
-### 4. Room bed configuration and inclusions *(§II.3, §III.5 — not met)*
-Scope requires "bed configuration, capacity, inclusions" per room type. Supplied data has capacity,
-size and rate only. Needed per room type (Standard, Double, Family Suite, Deluxe Double):
-- Bed configuration (e.g. 1 queen; 2 double; 1 queen + 1 bunk)
-- Inclusions (aircon, hot shower, WiFi, TV, towels, toiletries, mini-fridge, balcony …)
-- Whether the rate is per night, and whether breakfast is included
-- Extra-person charge, if any; peak/holiday rates, if any
+### 4. Room beds and inclusions ✅ MET 6 Dec 2026 — *one query still open*
+The client supplied all four room types. Now in `src/data/rooms.ts` and on each room page:
 
-Also to confirm: the **Family Suite** is listed at **20 sqm for up to 6 pax at ₱2,200** — the same
-rate as the 25 sqm Double Room, and smaller. Please confirm both the size and the price are correct.
+| Room | Beds | Extra guest |
+|---|---|---|
+| Standard | 1 queen | Not possible — no space for an extra bed |
+| Double | 2 queen | ₱500 per person per night, if an extra bed is free |
+| Family Suite | 2 queen + 2 single | Not possible — no space for an extra bed |
+| Deluxe Double | 2 queen | ₱500 per person per night, if an extra bed is free |
+
+Inclusions per room, aircon through balcony, with Smart TV on the Double and Deluxe and a fridge
+on the Deluxe only. Two terms are the same everywhere, so they are stored once rather than four
+times: the rate is **per night, room only**, and **breakfast is extra at ₱250 per person**
+(Filipino or English, paid at the property or the restaurant). Each room page now answers rate
+period, breakfast and extra guests in its own block.
+
+⚠️ **The Family Suite size is still unconfirmed, and the answer made it look worse.** It holds
+**20 sqm for 6 guests at ₱2,200** — and the client has now said that room has **four beds, 2 queen
+and 2 single**. Four beds will not fit in 20 sqm, and the Double Room next to it on the same page
+is 25 sqm with two queens at the identical rate. One of those numbers is wrong. The beds are
+published as given; the size has not been touched, because guessing it is not ours to do.
 
 ### 5. ~~Missing booking platform links~~ ✅ RESOLVED 4 Dec 2026
 All six platforms named in the agreement scope are now live on the hub: Agoda, Booking.com and
@@ -186,16 +207,56 @@ needed, and all three are quick:
 The rating is **display-only** and must stay that way: it is not in `Schema.astro` and a test in
 `tests/functional.test.mjs` fails the build if anyone adds an `aggregateRating`.
 
-### 7. Email address and Messenger link *(§II.5, §III.7 — not met)*
-Scope requires the events/inquiries section to link to "Messenger, phone and email". The phone
-number (note 11) and a Facebook page URL are in hand; the other two are not. Needed:
-- The resort's booking/inquiry **email address**
-- Confirmation that `m.me/elkrimphoffresort` is the correct Messenger link
+**Update 6 Dec 2026 — the link arrived, with a warning attached.** The client sent
+`maps.app.goo.gl/BNbYmDrJf4goTnAa6`, expanded here to the full place URL and stored in
+`site.social.googleBusiness`. It resolves to the same place id as `location.mapsUrl`, so it is
+confirmed to be the same business and not a duplicate listing.
 
-### 8. House rules and policies *(§III.8 — not met)*
-Needed: check-in / check-out times, cancellation and no-show policy, children policy, pets policy,
-corkage, outside food, security deposit, payment methods accepted on site, quiet hours.
-Guests ask these before booking; their absence costs direct bookings.
+⚠️ Asked whether the profile is claimed and whether its details match the site, the client
+answered: **"Not maintained."** Take that at face value and the hours, phone number and address on
+Google cannot be assumed to agree with this site — and Google weighs its own listing more heavily
+than the website when the two disagree. Someone with access needs to open the profile and bring
+the number (+63 923 803 8731), the Barangay Lonos address and the opening hours into line,
+**including the spa's Thursday closure**. That is a bigger lever on local search than anything
+left to do on the site itself.
+
+### 7. Email address and Messenger link *(§II.5, §III.7 — still open, 6 Dec)*
+Scope requires the events/inquiries section to link to "Messenger, phone and email". Messenger and
+phone are in hand; email is not.
+
+**The client's answer on 6 Dec was "No idea how to make this."** That is not a refusal, it is a
+request for help, and it changes who has to act: the resort is not going to produce an address on
+its own. Two options to put to them, both quick:
+- A free Gmail account, e.g. `elkrimphoffresort@gmail.com` — five minutes, costs nothing, and
+  they own it. Not as polished as the alternative.
+- `info@elkrimphoffresort.com` on the domain, once it is registered for go-live. Better looking
+  and consistent with the site, but it depends on the domain purchase (§V.1) and needs mail
+  hosting, which is a cost and a decision they have not been asked for yet.
+
+Until one exists the inquiry routes stay Messenger and phone, which is honest but two of three.
+
+**Messenger is confirmed enough to stop asking.** `m.me/elkrimphoffresort` resolves to a real
+Facebook page (id `113898901666397`) rather than 404ing, checked 5 Dec. Only the client can say
+the page is theirs, but the link is not broken.
+
+### 8. ~~House rules and policies~~ ✅ RESOLVED 6 Dec 2026
+The client supplied the full set: check-in 2:00 PM and check-out 12:00 noon, valid ID on arrival,
+₱1,000 early/late fee, the cancellation ladder (3+ days full refund, 1–2 days and day-of none),
+no-show, changes, 7–14 day refund processing, force majeure, children by age band, pets, outside
+food and corkage, the four payment methods, the ₱1,000 refundable incidental deposit, and quiet
+hours.
+
+Transcribed into `src/data/policies.ts` and rendered at **`/house-rules`**, linked from the footer
+of every page. The wording is tightened for reading but no rule is added, merged or softened, and
+the client's own hedges are kept — "although schedules may vary" on quiet hours, "unless otherwise
+specified by management" on corkage — because dropping them would promise more than the resort did.
+
+This was the largest single gap on the site. Before it, **ten of the eleven questions a guest asks
+before booking could not be answered anywhere**, and the only mention of cancellation belonged to
+Booking.com, sitting beside the direct-booking button.
+
+⚠️ Three policies the client did not mention, and which are therefore **not** on the page: a
+**smoking** policy, **parking**, and any exception to quiet hours. Worth asking for, not invented.
 
 ### 9. ~~Address discrepancy~~ ✅ RESOLVED 26 Nov — *revised, supersedes the 24 Nov reading*
 Three sources, two addresses:
@@ -216,7 +277,23 @@ exactly as the client's own two sources print it. No street line.
 - The **signed agreement §I prints the old address**. Harmless for the website, but worth a note on
   file in case it matters to the contract record.
 
-### 10. Promo video — hosting and music rights
+### 10. Promo video ✅ EMBEDDED 6 Dec 2026 — *two things still to settle*
+**The film is live on the site.** The client gave `youtube.com/watch?v=UBBrgD8APhQ`, checked as
+public and embeddable, and it is now in `site.social.youtubeVideoId`. The "Watch the resort film"
+section on `/gallery` is no longer a disabled placeholder: it loads a `youtube-nocookie` embed on
+click, so nothing from YouTube is fetched and no cookie is set until a visitor asks for it.
+
+⚠️ **It is on the client's personal channel** (`@kristelmallen3755`), not a resort one. They
+offered: *"we can do YT with the account of El Krimphoff."* Worth doing — the film is a marketing
+asset that should not live on a personal account someone may later close or rename. Re-uploading
+changes the video id, which is one line here.
+
+⚠️ **The music licensing question was not answered.** Still live: if the backing track is not
+cleared for online use, YouTube may mute or block the video, and the embed goes with it.
+
+The original note follows.
+
+### 10b. Promo video — hosting and music rights *(original note, 24 Nov)*
 The file is 905 MB, which cannot be hosted on the website's own hosting. Plan is to upload it to the
 resort's **YouTube channel** and embed it (free, no bandwidth cost), plus cut a short silent loop for
 the homepage background. Please confirm:

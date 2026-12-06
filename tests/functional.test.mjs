@@ -37,7 +37,8 @@ import {
   googleRating,
   testimonial,
 } from '../src/data/site.ts';
-import { rooms } from '../src/data/rooms.ts';
+import { rooms, breakfast, ratePeriod } from '../src/data/rooms.ts';
+import { policies } from '../src/data/policies.ts';
 import { venues, catering } from '../src/data/venues.ts';
 import { facilities } from '../src/data/facilities.ts';
 import { menu } from '../src/data/menu.ts';
@@ -149,6 +150,7 @@ const ROUTES = [
   '/gallery',
   '/contact',
   '/book',
+  '/house-rules',
 ];
 
 /** Internal links worth following, normalised to routes and de-duplicated. */
@@ -311,6 +313,89 @@ describe('C. Room data matches src/data/rooms.ts', () => {
       assert.ok(
         !/>\s*Included\s*</.test(body),
         `${room.slug} renders an empty "Included" list`,
+      );
+    }
+  });
+
+  /*
+   * The other half: once the client supplies beds and inclusions, they have to
+   * actually reach the page. Without this, emptying rooms.ts would make the
+   * test above pass vacuously and nobody would notice the detail had gone.
+   */
+  test('rooms with a bed configuration show it, and every inclusion', async () => {
+    for (const room of rooms.filter((r) => r.bedConfig)) {
+      const { body } = await get(`/rooms/${room.slug}`);
+      const text = visible(body);
+      assert.ok(text.includes(room.bedConfig), `${room.slug} does not show "${room.bedConfig}"`);
+      for (const inc of room.inclusions) {
+        assert.ok(text.includes(inc), `${room.slug} does not list "${inc}"`);
+      }
+    }
+  });
+
+  test('every room answers rate period, breakfast and extra guests', async () => {
+    for (const room of rooms) {
+      const { body } = await get(`/rooms/${room.slug}`);
+      const text = visible(body);
+      assert.ok(text.includes(ratePeriod), `${room.slug} does not say the rate is ${ratePeriod}`);
+      assert.ok(
+        text.includes(peso(breakfast.price)),
+        `${room.slug} does not price breakfast at ${peso(breakfast.price)}`,
+      );
+      if (room.extraPerson) {
+        assert.ok(
+          text.includes(peso(room.extraPerson.price)),
+          `${room.slug} takes an extra guest but does not price it`,
+        );
+      } else {
+        assert.match(
+          text,
+          /cannot take more|no room for an extra bed/i,
+          `${room.slug} takes no extra guest but does not say so`,
+        );
+      }
+    }
+  });
+});
+
+describe('C2. House rules (Agreement §III.8)', () => {
+  test('every policy section reaches the page with all of its rules', async () => {
+    const { body } = await get('/house-rules');
+    const text = visible(body);
+    for (const section of policies) {
+      assert.ok(text.includes(section.title), `/house-rules is missing "${section.title}"`);
+      for (const item of section.items) {
+        // Compare on the words, not the markup: entities and wrapping differ.
+        const needle = item.replace(/\s+/g, ' ').trim();
+        assert.ok(text.includes(needle), `/house-rules drops: "${needle.slice(0, 60)}…"`);
+      }
+    }
+  });
+
+  test('the questions guests ask before booking are answerable', async () => {
+    const { body } = await get('/house-rules');
+    const text = visible(body);
+    const mustAnswer = [
+      ['check-in time', /check-in from/i],
+      ['check-out time', /check-out by/i],
+      ['cancellation', /cancelling \d+ or more days/i],
+      ['no-show', /no-show/i],
+      ['children', /children aged/i],
+      ['pets', /pets are/i],
+      ['payment methods', /gcash/i],
+      ['deposit', /incidental deposit/i],
+      ['quiet hours', /quiet hours/i],
+    ];
+    const missing = mustAnswer.filter(([, re]) => !re.test(text)).map(([n]) => n);
+    assert.deepEqual(missing, [], `unanswered on /house-rules: ${missing.join(', ')}`);
+  });
+
+  test('the footer links to the house rules from every page', async () => {
+    for (const route of ROUTES) {
+      const { body } = await get(route);
+      assert.ok(
+        hrefsOf(body).map(toRoute).includes('/house-rules'),
+        `${route} does not link to /house-rules`,
       );
     }
   });

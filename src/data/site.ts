@@ -111,10 +111,28 @@ export const site = {
   social: {
     facebook: 'https://www.facebook.com/elkrimphoffresort',
     instagram: 'https://www.instagram.com/el_krimphoff_resort/',
-    /** PENDING: Google Business Profile link (Agreement S.II.9, S.III.7). */
-    googleBusiness: null as string | null,
-    /** PENDING: YouTube link for the promo film, to be supplied by the client. */
-    youtubeVideoId: null as string | null,
+    /**
+     * Supplied 6 Dec 2026 as maps.app.goo.gl/BNbYmDrJf4goTnAa6, expanded here
+     * to the full place URL: a short link is a redirect someone else controls,
+     * and this one resolves to the same place id as location.mapsUrl, so the
+     * listing is confirmed to be the same business.
+     *
+     * The client's words on it were "Not maintained." Taken at face value, the
+     * hours, phone and address on the listing cannot be assumed to match this
+     * site - see note 6 in docs/CLIENT-PREREQUISITE-GAPS.md.
+     */
+    googleBusiness:
+      'https://www.google.com/maps/place/El+Krimphoff+Resort/@12.5589733,122.248782,17z/data=!3m1!4b1!4m9!3m8!1s0x33a48eb74fdcabdf:0x486175d8002adfc0!5m2!4m1!1i2!8m2!3d12.5589733!4d122.2513582' as
+        | string
+        | null,
+    /**
+     * The promo film, supplied 6 Dec 2026. Checked as public and embeddable.
+     *
+     * It currently sits on the CLIENT'S PERSONAL channel (@kristelmallen3755),
+     * not a resort channel. They offered to re-upload it under an El Krimphoff
+     * account, which would change this id - so expect to change this line once.
+     */
+    youtubeVideoId: 'UBBrgD8APhQ' as string | null,
   },
 
   developer: {
