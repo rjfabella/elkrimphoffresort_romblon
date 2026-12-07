@@ -503,17 +503,78 @@ describe('D. Booking hub', () => {
 });
 
 describe('E. Contact details are consistent everywhere', () => {
-  const digits = site.contact.phone.replace(/\D/g, '');
+  const digits = (n) => n.replace(/\D/g, '');
+  const resortNumber = digits(site.contact.phone);
+  const baysideNumber = digits(
+    facilities.find((f) => f.slug === 'bayside-restaurant').phone,
+  );
 
-  test('every tel: link is the one current number', async () => {
+  /*
+   * Two numbers have been in service since 7 Dec 2026, and which page dials
+   * which is the whole point: Bayside Restaurant takes its own calls, and
+   * everything else reaches the front desk. /dining is the only page allowed
+   * to print the restaurant's line - and it still carries the resort number
+   * as well, because the header, footer and mobile action bar are on it like
+   * they are on every other page.
+   */
+  const BAYSIDE_ROUTES = new Set(['/dining']);
+
+  test('every tel: link is one of the numbers in service', async () => {
     const wrong = [];
     for (const route of ROUTES) {
       const { body } = await get(route);
+      const allowed = BAYSIDE_ROUTES.has(route)
+        ? [resortNumber, baysideNumber]
+        : [resortNumber];
       for (const h of hrefsOf(body).filter((x) => x.startsWith('tel:'))) {
-        if (h.replace(/\D/g, '') !== digits) wrong.push(`${route}: ${h}`);
+        if (!allowed.includes(digits(h))) wrong.push(`${route}: ${h}`);
       }
     }
     assert.deepEqual(wrong, [], `Unexpected phone numbers:\n${wrong.join('\n')}`);
+  });
+
+  test('/dining dials the restaurant on its own line', async () => {
+    const { body } = await get('/dining');
+    const dialled = hrefsOf(body)
+      .filter((x) => x.startsWith('tel:'))
+      .map(digits);
+    assert.ok(
+      dialled.includes(baysideNumber),
+      '/dining does not dial Bayside Restaurant',
+    );
+  });
+
+  test('no other page prints the restaurant line as its own', async () => {
+    /*
+     * Visible text only, deliberately. The Restaurant block in the structured
+     * data carries the restaurant's telephone wherever that block is emitted,
+     * and the home page and /contact both describe the resort together with
+     * its restaurant. That is the markup being right, not a number leaking
+     * onto a page where a guest would read it as the front desk's.
+     */
+    const hits = [];
+    for (const route of ROUTES) {
+      if (BAYSIDE_ROUTES.has(route)) continue;
+      const { body } = await get(route);
+      if (digits(visible(body)).includes(baysideNumber)) hits.push(route);
+    }
+    assert.deepEqual(hits, [], `the restaurant line leaked onto:\n${hits.join('\n')}`);
+  });
+
+  test('the Restaurant structured data carries the restaurant line', async () => {
+    const { body } = await get('/dining');
+    const blocks = [
+      ...body.matchAll(
+        /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi,
+      ),
+    ].map((m) => JSON.parse(m[1]));
+    const restaurant = blocks.find((b) => b['@type'] === 'Restaurant');
+    assert.ok(restaurant, '/dining emits no Restaurant structured data');
+    assert.equal(
+      digits(restaurant.telephone ?? ''),
+      baysideNumber,
+      'the Restaurant block does not carry the restaurant line',
+    );
   });
 
   test('no superseded phone number survives anywhere', async () => {
@@ -589,19 +650,27 @@ describe('F. Opening hours match src/data/facilities.ts', () => {
 });
 
 describe('G. Generated price sheets', () => {
+  /*
+   * Each sheet carries the number for the place it is about: the menu prints
+   * the restaurant's own line, the spa list prints the resort's.
+   */
   const sheets = [
-    ['/menu/bayside-restaurant-menu.svg', menu[0].items[0].name],
-    ['/menu/saltwater-spa-price-list.svg', bodyMassages[0].name],
+    [
+      '/menu/bayside-restaurant-menu.svg',
+      menu[0].items[0].name,
+      facilities.find((f) => f.slug === 'bayside-restaurant').phone,
+    ],
+    ['/menu/saltwater-spa-price-list.svg', bodyMassages[0].name, site.contact.phone],
   ];
 
-  for (const [path, sample] of sheets) {
+  for (const [path, sample, phone] of sheets) {
     test(`${path} renders as SVG and contains its data`, async () => {
       const { status, type, body } = await get(path);
       assert.equal(status, 200);
       assert.match(type, /svg/);
       assert.match(body, /<svg[\s>]/);
       assert.ok(body.includes(sample), `"${sample}" is missing from the sheet`);
-      assert.ok(body.includes(site.contact.phone), 'the sheet does not carry the contact number');
+      assert.ok(body.includes(phone), `the sheet does not carry ${phone}`);
     });
   }
 

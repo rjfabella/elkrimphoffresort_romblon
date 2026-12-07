@@ -3,11 +3,28 @@
  * Source: "El Krimphoff Resort - BUSINESS DETAILS.docx".
  *
  * The restaurant and the spa each had their own mobile number on that sheet.
- * Both now point at site.contact.phone: the client confirmed on 1 Dec 2026
- * that one number serves the whole resort, and three literals in two files is
- * how two of them end up stale.
+ * On 1 Dec 2026 the client folded both into site.contact.phone - one number
+ * for the whole resort. On 7 Dec 2026 the restaurant was given its own line
+ * back, so Bayside carries BAYSIDE_PHONE below while the spa still carries
+ * site.contact.phone. That is one literal per number in service: nothing is
+ * written down twice, so nothing can drift.
  */
 import { site } from './site';
+
+/**
+ * Bayside Restaurant's own mobile, supplied by the client 7 Dec 2026.
+ *
+ * It is the restaurant's line rather than the resort's, so it is printed and
+ * dialled only where the page is talking about Bayside: the panels on /dining
+ * and their Call buttons, the generated menu sheet, and the Restaurant block
+ * in the structured data. Every other Call button on the site still reaches
+ * the front desk on site.contact.phone.
+ *
+ * The two forms have to stay in step - `phone` is what a guest reads, and
+ * `phoneHref` is what their handset actually dials.
+ */
+const BAYSIDE_PHONE = '+63 923 804 1147';
+const BAYSIDE_PHONE_HREF = 'tel:+639238041147';
 
 export interface Facility {
   slug: string;
@@ -42,8 +59,8 @@ export const facilities: Facility[] = [
     description:
       'Our bayside restaurant serves Filipino, Italian and American cooking through the day, with the water a few steps away. Open to resort guests and walk-in diners alike.',
     cuisine: ['Filipino', 'Italian', 'American'],
-    phone: site.contact.phone,
-    phoneHref: site.contact.phoneHref,
+    phone: BAYSIDE_PHONE,
+    phoneHref: BAYSIDE_PHONE_HREF,
     links: [
       { label: 'Facebook', url: 'https://www.facebook.com/baysiderestaurantph' },
       { label: 'Instagram', url: 'https://www.instagram.com/bayside_restaurant/' },
