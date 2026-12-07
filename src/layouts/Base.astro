@@ -39,7 +39,16 @@ const {
   bareTitle = false,
 } = Astro.props;
 
-const pageTitle = bareTitle ? title : `${title} | ${site.name}`;
+/*
+ * The locality rides on every page title, not just the home page's.
+ * "Romblon" is the word guests put beside "resort", "hotel" and "where to
+ * stay", and <title> is the heaviest on-page place to answer that. Pages that
+ * set their own complete title - the home page, through `bareTitle` - are left
+ * alone, because that one already names Romblon in its own words.
+ */
+const pageTitle = bareTitle
+  ? title
+  : `${title} | ${site.name}, ${site.location.locality}`;
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', Astro.site);
 /*
  * Resolved through url() first. Astro.site is the bare origin, so resolving a
@@ -47,6 +56,12 @@ const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', Astro.si
  * share cards 404 - which is exactly when share cards get passed around.
  */
 const ogImage = new URL(url(image ?? '/og-default.jpg'), Astro.site);
+
+/*
+ * Share cards and image search both read the alt text, and every one of these
+ * images is of the resort, so naming the place in it is free and true.
+ */
+const imageAlt = `${site.name} - a seaside resort in ${site.location.locality}, ${site.location.country}`;
 
 /**
  * Agreement S.V.1: until the balance and domain are paid the site lives on a
@@ -87,12 +102,14 @@ const blockIndexing = noindex || isPreview;
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta property="og:locale" content="en_PH" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
 
     <slot name="head" />
 

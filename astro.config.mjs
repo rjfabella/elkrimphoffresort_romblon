@@ -27,6 +27,29 @@ export default defineConfig({
       filter: (page) => !page.includes('/admin'),
       changefreq: 'monthly',
       lastmod: new Date(),
+      /**
+       * Priority is a hint about importance WITHIN this site, not a ranking
+       * lever - but it is the one thing a sitemap can say about which pages
+       * are worth recrawling first. The home page, the rooms index and the
+       * booking hub are what the resort is trying to be found for; the house
+       * rules are a page guests read after they have already arrived at it.
+       *
+       * @param {{ url: string } & Record<string, unknown>} item
+       */
+      serialize(item) {
+        const path = new URL(item.url).pathname.replace(/\/$/, '') || '/';
+        const priority =
+          path === '/'
+            ? 1
+            : path === '/rooms' || path === '/book'
+              ? 0.9
+              : path.startsWith('/rooms/')
+                ? 0.8
+                : path === '/house-rules'
+                  ? 0.4
+                  : 0.7;
+        return { ...item, priority };
+      },
     }),
   ],
   image: {

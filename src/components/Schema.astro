@@ -64,10 +64,31 @@ const hotel = {
   address: postalAddress,
   geo,
   sameAs,
-  image: `${base}/og-default.jpg`,
+  /* Four real views of the property, so a result has more than one to draw on. */
+  image: [
+    `${base}/og-default.jpg`,
+    `${base}/og-rooms.jpg`,
+    `${base}/og-dining.jpg`,
+    `${base}/og-amenities.jpg`,
+  ],
+  /* The Maps place listing, which is the same business as the pin on /contact. */
+  hasMap: site.location.mapsUrl,
   priceRange: `${rateFrom} - ${rateTo} PHP`,
   currenciesAccepted: 'PHP',
-  checkinTime: undefined, // PENDING: client has not supplied check-in time.
+  /*
+   * Both read off src/data/policies.ts, so the markup says exactly what the
+   * house rules say. Neither is invented here.
+   */
+  paymentAccepted: 'Cash, GCash, Maya, Bank transfer',
+  petsAllowed:
+    'Pets are welcome in designated outdoor areas only. They are not allowed in guest rooms, indoor accommodation, the swimming pool, the restaurants or the kitchens.',
+  /*
+   * From the house rules the client supplied on 6 Dec 2026 - the "Arrival and
+   * departure" section of src/data/policies.ts. These are the resort's own
+   * stated times rather than a guess, and hotel results in search read both.
+   */
+  checkinTime: '14:00',
+  checkoutTime: '12:00',
   numberOfRooms: undefined, // PENDING: unit counts per room type not supplied.
   amenityFeature: amenityFeatures,
   openingHoursSpecification: {
@@ -124,7 +145,12 @@ const restaurant = {
   openingHours: bayside.hoursISO,
   acceptsReservations: true,
   sameAs: bayside.links?.map((l) => l.url) ?? [],
-  // PENDING: hasMenu omitted - the client has not supplied menu highlights.
+  /*
+   * RESOLVED: the full menu arrived 26 Nov 2026 and lives in src/data/menu.ts.
+   * /dining renders it under #menu, which is the stable public URL to point a
+   * crawler at - better than the generated sheet, which is an image.
+   */
+  hasMenu: `${base}/dining#menu`,
   containedInPlace: { '@id': `${base}/#resort` },
 };
 
